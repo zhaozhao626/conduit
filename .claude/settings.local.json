@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(psql --version)",
+      "Bash(npm install *)",
+      "Bash(node index.js)",
+      "Bash(curl -s http://localhost:3001/)",
+      "Bash(kill %1)"
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+const path = require("path");
+
 /** @type {import('sequelize').Options} */
 module.exports = {
   development: {
@@ -5,8 +7,9 @@ module.exports = {
     password: process.env.DEV_DB_PASSWORD,
     database: process.env.DEV_DB_NAME,
     host: process.env.DEV_DB_HOSTNAME,
-    dialect: process.env.DEV_DB_DIALECT,
-    logging: process.env.DEV_DB_LOGGING,
+    dialect: process.env.DEV_DB_DIALECT || "sqlite",
+    storage: path.resolve(__dirname, "../database.sqlite"),
+    logging: process.env.DEV_DB_LOGGING === "true",
   },
   test: {
     username: process.env.TEST_DB_USERNAME,
