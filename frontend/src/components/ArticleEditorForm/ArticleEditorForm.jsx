@@ -5,11 +5,17 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = {
+  title: "",
+  description: "",
+  body: "",
+  tagList: "",
+  image: "",
+};
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, tagList, image }, setForm] = useState(
     state || emptyForm,
   );
   const [errorMessage, setErrorMessage] = useState("");
@@ -25,11 +31,21 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
-        if (username !== loggedUser.username) redirect();
+      .then(
+        ({
+          author: { username },
+          body,
+          description,
+          image,
+          status,
+          tagList,
+          title,
+        }) => {
+          if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
-      })
+          setForm({ body, description, image: image || "", status, tagList, title });
+        },
+      )
       .catch(console.error);
 
     return () => setForm(emptyForm);
@@ -48,16 +64,16 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
-  const formSubmit = (e) => {
+  const handleSubmit = (status) => (e) => {
     e.preventDefault();
 
-    setArticle({ headers, slug, body, description, tagList, title })
+    setArticle({ headers, slug, body, description, image, status, tagList, title })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
 
   return (
-    <form onSubmit={formSubmit}>
+    <form onSubmit={handleSubmit("published")}>
       <fieldset>
         {errorMessage && <span className="error-messages">{errorMessage}</span>}
         <FormFieldset
@@ -74,6 +90,14 @@ function ArticleEditorForm() {
           name="description"
           required
           value={description}
+          handler={inputHandler}
+        ></FormFieldset>
+
+        <FormFieldset
+          normal
+          placeholder="Cover image URL (optional)"
+          name="image"
+          value={image}
           handler={inputHandler}
         ></FormFieldset>
 
@@ -99,9 +123,21 @@ function ArticleEditorForm() {
           <div className="tag-list"></div>
         </FormFieldset>
 
-        <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
-          {slug ? "Update Article" : "Publish Article"}
-        </button>
+        <div className="editor-buttons">
+          <button
+            className="btn btn-lg btn-outline-secondary"
+            type="button"
+            onClick={handleSubmit("draft")}
+          >
+            Save Draft
+          </button>
+          <button
+            className="btn btn-lg pull-xs-right btn-primary"
+            type="submit"
+          >
+            {slug ? "Update Article" : "Publish Article"}
+          </button>
+        </div>
       </fieldset>
     </form>
   );

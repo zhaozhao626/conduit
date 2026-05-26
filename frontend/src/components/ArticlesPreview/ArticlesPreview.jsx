@@ -4,7 +4,7 @@ import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
 import { getReadingCount } from "../../helpers/readingCount";
 
-function ArticlesPreview({ articles, loading, updateArticles }) {
+function ArticlesPreview({ articles, loading, showDraftBadge, updateArticles }) {
   const handleFav = (article) => {
     const items = [...articles];
 
@@ -19,6 +19,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
     articles.map((article) => {
       return (
         <div className="article-preview" key={article.slug}>
+          {showDraftBadge && article.status === "draft" && (
+            <span className="draft-badge">Draft</span>
+          )}
           <ArticleMeta author={article.author} createdAt={article.createdAt}>
             <FavButton
               favorited={article.favorited}
@@ -33,6 +36,13 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
+            {article.image && (
+              <img
+                className="article-cover-thumb"
+                src={article.image}
+                alt={article.title}
+              />
+            )}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>

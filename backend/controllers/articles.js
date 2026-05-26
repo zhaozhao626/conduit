@@ -23,7 +23,21 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const {
+      author,
+      tag,
+      favorited,
+      status,
+      limit = 3,
+      offset = 0,
+    } = req.query;
+
+    // Default: only show published articles
+    const statusFilter =
+      status === "draft" && loggedUser
+        ? { status: "draft", userId: loggedUser.id }
+        : { status: "published" };
+
     const searchOptions = {
       include: [
         {
@@ -39,6 +53,7 @@ const allArticles = async (req, res, next) => {
           ...(author && { where: { username: author } }),
         },
       ],
+      where: statusFilter,
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
@@ -76,10 +91,17 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, image, status } =
+      req.body.article;
+
+    // Drafts allow partial data; published articles require all fields
+    if (status !== "draft") {
+      if (!title) throw new FieldRequiredError("A title");
+      if (!description) throw new FieldRequiredError("A description");
+      if (!body) throw new FieldRequiredError("An article body");
+    }
+
     if (!title) throw new FieldRequiredError("A title");
-    if (!description) throw new FieldRequiredError("A description");
-    if (!body) throw new FieldRequiredError("An article body");
 
     const slug = slugify(title);
     const slugInDB = await Article.findOne({ where: { slug: slug } });
@@ -88,25 +110,29 @@ const createArticle = async (req, res, next) => {
     const article = await Article.create({
       slug: slug,
       title: title,
-      description: description,
-      body: body,
+      description: description || "",
+      body: body || "",
+      image: image || null,
+      status: status || "published",
     });
 
-    for (const tag of tagList) {
-      const tagInDB = await Tag.findByPk(tag.trim());
+    if (tagList && tagList.length > 0) {
+      for (const tag of tagList) {
+        const tagInDB = await Tag.findByPk(tag.trim());
 
-      if (tagInDB) {
-        await article.addTagList(tagInDB);
-      } else if (tag.length > 2) {
-        const newTag = await Tag.create({ name: tag.trim() });
+        if (tagInDB) {
+          await article.addTagList(tagInDB);
+        } else if (tag.length > 2) {
+          const newTag = await Tag.create({ name: tag.trim() });
 
-        await article.addTagList(newTag);
+          await article.addTagList(newTag);
+        }
       }
     }
 
     delete loggedUser.dataValues.token;
 
-    article.dataValues.tagList = tagList;
+    article.dataValues.tagList = tagList || [];
     article.setAuthor(loggedUser);
     article.dataValues.author = loggedUser;
     await appendFollowers(loggedUser, loggedUser);
@@ -132,7 +158,7 @@ const articlesFeed = async (req, res, next) => {
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
-      where: { userId: authors.map((author) => author.id) },
+      where: { userId: authors.map((author) => author.id), status: "published" },
     });
 
     for (const article of articles.rows) {
@@ -161,6 +187,13 @@ const singleArticle = async (req, res, next) => {
     });
     if (!article) throw new NotFoundError("Article");
 
+    // Only the author can view a draft article
+    if (article.status === "draft") {
+      if (!loggedUser || loggedUser.id !== article.author.id) {
+        throw new NotFoundError("Article");
+      }
+    }
+
     appendTagList(article.tagList, article);
     await appendFollowers(loggedUser, article);
     await appendFavorites(loggedUser, article);
@@ -188,13 +221,15 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, image, status } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
-    if (description) article.description = description;
-    if (body) article.body = body;
+    if (description !== undefined) article.description = description;
+    if (body !== undefined) article.body = body;
+    if (image !== undefined) article.image = image;
+    if (status !== undefined) article.status = status;
     await article.save();
 
     appendTagList(article.tagList, article);

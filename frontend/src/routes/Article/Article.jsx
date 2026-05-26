@@ -6,13 +6,14 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import relativeTime from "../../helpers/relativeTime";
 import { stripMarkdown, countWords, readingTimeMinutes } from "../../helpers/wordCount";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
-  const { title, body, tagList, createdAt, author } = article || {};
+  const { title, body, image, tagList, createdAt, updatedAt, author } = article || {};
   const wordCount = countWords(stripMarkdown(body));
   const readTime = readingTimeMinutes(wordCount);
   const { headers, isAuth } = useAuth();
@@ -34,12 +35,20 @@ function Article() {
     <div className="article-page">
       <BannerContainer>
         <h1>{title}</h1>
-        <ArticleMeta author={author} createdAt={createdAt}>
+        <ArticleMeta author={author} createdAt={createdAt} updatedAt={updatedAt}>
           <ArticlesButtons article={article} setArticle={setArticle} />
         </ArticleMeta>
+        {updatedAt && updatedAt !== createdAt && (
+          <span className="article-edit-time">{relativeTime(updatedAt)}</span>
+        )}
       </BannerContainer>
 
       <div className="container page">
+        {image && (
+          <div className="article-cover">
+            <img src={image} alt={title} />
+          </div>
+        )}
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
@@ -54,7 +63,7 @@ function Article() {
         <hr />
 
         <div className="article-actions">
-          <ArticleMeta author={author} createdAt={createdAt}>
+          <ArticleMeta author={author} createdAt={createdAt} updatedAt={updatedAt}>
             <ArticlesButtons article={article} setArticle={setArticle} />
           </ArticleMeta>
         </div>
