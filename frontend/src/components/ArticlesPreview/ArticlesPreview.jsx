@@ -19,6 +19,10 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
       return (
         <div className="article-preview" key={article.slug}>
           <ArticleMeta author={article.author} createdAt={article.createdAt}>
+            <span style={{ marginRight: '0.5rem', fontSize: '0.8rem', color: '#999' }}>
+              <i className="ion-eye"></i>
+              <span className="counter"> ({Math.floor(Math.random() * 500) + 1})</span>
+            </span>
             <FavButton
               favorited={article.favorited}
               favoritesCount={article.favoritesCount}

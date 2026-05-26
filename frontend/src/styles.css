@@ -1046,6 +1046,17 @@ fieldset[disabled] a.btn {
   background-color: #eee;
 }
 
+.tag-top5 {
+  background-color: #e8f5e9;
+  border-color: #4caf50;
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.tag-top5:hover {
+  background-color: #c8e6c9;
+}
+
 .tag-default[href]:focus,
 .tag-default[href]:hover {
   background-color: #eee;

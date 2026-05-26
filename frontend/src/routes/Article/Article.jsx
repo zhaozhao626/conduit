@@ -40,6 +40,17 @@ function Article() {
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
+            {body && (() => {
+              const chineseChars = (body.match(/[\u4e00-\u9fff]/g) || []).length;
+              const englishWords = body.replace(/[\u4e00-\u9fff]/g, '').trim().split(/\s+/).filter(Boolean).length;
+              const total = chineseChars + englishWords;
+              const minutes = Math.max(1, Math.ceil(total / 300));
+              return (
+                <p style={{ color: '#999', fontSize: '0.9rem', marginBottom: '1rem' }}>
+                  本文共 {total} 字，预计阅读 {minutes} 分钟
+                </p>
+              );
+            })()}
             <ArticleTags tagList={tagList} />
           </div>
         </div>
