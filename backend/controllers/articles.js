@@ -4,6 +4,7 @@ const {
   ForbiddenError,
   NotFoundError,
   UnauthorizedError,
+  ValidationError,
 } = require("../helper/customErrors");
 const {
   appendFollowers,
@@ -12,6 +13,8 @@ const {
   slugify,
 } = require("../helper/helpers");
 const { Article, Tag, User } = require("../models");
+
+const COVER_IMAGE_REGEX = /^https?:\/\/.+/;
 
 const includeOptions = [
   { model: Tag, as: "tagList", attributes: ["name"] },
@@ -23,7 +26,18 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const { author, tag, favorited, limit = 3, offset = 0, status } = req.query;
+
+    // Only show published articles by default; authors can see their own drafts
+    const whereStatus = {};
+    if (status) {
+      whereStatus.status = status;
+    } else if (author && loggedUser && author === loggedUser.username) {
+      // Author viewing their own articles - show all statuses
+    } else {
+      whereStatus.status = "published";
+    }
+
     const searchOptions = {
       include: [
         {
@@ -39,6 +53,7 @@ const allArticles = async (req, res, next) => {
           ...(author && { where: { username: author } }),
         },
       ],
+      where: whereStatus,
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
@@ -76,10 +91,16 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, coverImage, status } = req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
+
+    if (coverImage && !COVER_IMAGE_REGEX.test(coverImage)) {
+      throw new ValidationError("Cover image must be a valid URL");
+    }
+
+    const articleStatus = status === "draft" ? "draft" : "published";
 
     const slug = slugify(title);
     const slugInDB = await Article.findOne({ where: { slug: slug } });
@@ -90,6 +111,8 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      coverImage: coverImage || null,
+      status: articleStatus,
     });
 
     for (const tag of tagList) {
@@ -132,7 +155,10 @@ const articlesFeed = async (req, res, next) => {
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
-      where: { userId: authors.map((author) => author.id) },
+      where: {
+        userId: authors.map((author) => author.id),
+        status: "published",
+      },
     });
 
     for (const article of articles.rows) {
@@ -188,13 +214,22 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, coverImage, status } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (coverImage !== undefined) {
+      if (coverImage && !COVER_IMAGE_REGEX.test(coverImage)) {
+        throw new ValidationError("Cover image must be a valid URL");
+      }
+      article.coverImage = coverImage || null;
+    }
+    if (status === "draft" || status === "published") {
+      article.status = status;
+    }
     await article.save();
 
     appendTagList(article.tagList, article);

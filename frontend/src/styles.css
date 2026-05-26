@@ -1524,3 +1524,152 @@ footer > .container {
   margin-right: 5px;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * FEATURE: Article Preview Read Count
+ * ============================================================================ */
+
+.article-preview-reads {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #999;
+  font-size: 12px;
+  margin-left: 10px;
+}
+
+/* ============================================================================
+ * FEATURE: Popular Tags Highlight
+ * ============================================================================ */
+
+.tag-popular {
+  background-color: #5CB85C;
+  color: #fff;
+  font-weight: 600;
+  border: 1px solid #4A9E4A;
+}
+
+.tag-popular::before {
+  content: "★";
+  margin-right: 2px;
+}
+
+/* ============================================================================
+ * FEATURE: Profile About Me Tab
+ * ============================================================================ */
+
+.about-me {
+  padding: 20px;
+  margin-top: 10px;
+  color: #333;
+  line-height: 1.8;
+  font-size: 15px;
+  min-height: 100px;
+}
+
+/* ============================================================================
+ * FEATURE: Article Word Count
+ * ============================================================================ */
+
+.article-word-count {
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+  padding: 20px 0;
+  border-top: 1px solid #eee;
+  margin-top: 20px;
+}
+
+/* ============================================================================
+ * FEATURE: Comment Likes
+ * ============================================================================ */
+
+.comment-like-btn {
+  color: var(--text-muted);
+  border: none;
+  background: transparent;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  vertical-align: middle;
+}
+
+.comment-like-btn:hover {
+  color: var(--danger);
+}
+
+.comment-like-btn-active {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.comment-like-btn-active:hover {
+  color: #c0392b;
+}
+
+.comment-like-count {
+  font-size: 0.75rem;
+}
+
+.comment-like-count-static {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+
+/* ============================================================================
+ * FEATURE: Cover Images
+ * ============================================================================ */
+
+.article-cover-image {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.article-preview-cover {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ============================================================================
+ * FEATURE: Article Last Edited Time
+ * ============================================================================ */
+
+.article-last-edited {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  padding: 0 0 10px 0;
+  font-style: italic;
+}
+
+/* ============================================================================
+ * FEATURE: Status Badge
+ * ============================================================================ */
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25rem;
+  margin-left: 0.5rem;
+}
+
+.status-badge-draft {
+  color: #856404;
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+}

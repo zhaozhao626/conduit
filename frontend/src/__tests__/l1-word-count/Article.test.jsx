@@ -38,5 +38,6 @@ it("should show computed word count on the article page", () => {
     </AuthProvider>,
   );
 
-  expect(screen.getAllByText("6 words")).toHaveLength(2);
+  expect(screen.getAllByText("本文共 6 字，预计阅读 1 分钟")).toHaveLength(1);
+  expect(screen.getAllByText("6 字")).toHaveLength(1);
 });

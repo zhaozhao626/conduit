@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
+import toggleCommentLike from "../../services/toggleCommentLike";
 import CommentAuthor from "./CommentAuthor";
 
 function CommentList({ triggerUpdate, updateComments }) {
@@ -26,8 +27,27 @@ function CommentList({ triggerUpdate, updateComments }) {
       .catch(console.error);
   };
 
+  const handleLike = (commentId, liked) => {
+    if (!isAuth) {
+      alert("You need to login first");
+      return;
+    }
+
+    toggleCommentLike({ commentId, headers, liked, slug })
+      .then((updated) => {
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === commentId
+              ? { ...c, likeCount: updated.likeCount, liked: updated.liked }
+              : c,
+          ),
+        );
+      })
+      .catch(console.error);
+  };
+
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
+    comments.map(({ author, author: { username }, body, createdAt, id, likeCount, liked }) => {
       return (
         <div className="card" key={id}>
           <div className="card-block">
@@ -36,6 +56,20 @@ function CommentList({ triggerUpdate, updateComments }) {
           <div className="card-footer">
             <CommentAuthor {...author} />
             <span className="date-posted">{dateFormatter(createdAt)}</span>
+            {isAuth && (
+              <button
+                className={`btn btn-sm comment-like-btn${liked ? " comment-like-btn-active" : ""}`}
+                onClick={() => handleLike(id, liked)}
+              >
+                <i className="ion-heart"></i>{" "}
+                <span className="comment-like-count">{likeCount || 0}</span>
+              </button>
+            )}
+            {!isAuth && (likeCount > 0) && (
+              <span className="comment-like-count-static">
+                <i className="ion-heart"></i> {likeCount}
+              </span>
+            )}
             {isAuth && loggedUser.username === username && (
               <button
                 className="btn btn-sm btn-outline-secondary pull-xs-right"

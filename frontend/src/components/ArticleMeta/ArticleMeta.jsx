@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import dateFormatter from "../../helpers/dateFormatter";
 import Avatar from "../Avatar";
 
-function ArticleMeta({ author, children, createdAt }) {
+function ArticleMeta({ author, children, createdAt, wordCount }) {
   const { bio, followersCount, following, image, username } = author || {};
 
   return (
@@ -22,6 +22,11 @@ function ArticleMeta({ author, children, createdAt }) {
           {username}
         </Link>
         <span className="date">{dateFormatter(createdAt)}</span>
+        {wordCount !== undefined && (
+          <span className="word-count">
+            {wordCount} 字
+          </span>
+        )}
       </div>
       {children}
     </div>

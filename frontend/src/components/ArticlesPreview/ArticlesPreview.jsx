@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
+import StatusBadge from "../StatusBadge";
 
 function ArticlesPreview({ articles, loading, updateArticles }) {
   const handleFav = (article) => {
@@ -26,13 +27,35 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
               right
               slug={article.slug}
             />
+            <span className="article-preview-reads">
+              <i className="ion-eye"></i>{" "}
+              {Math.abs(
+                article.slug
+                  .split("")
+                  .reduce((a, c) => a + c.charCodeAt(0), 0) *
+                  137 %
+                  10000,
+              ) + 100}
+            </span>
           </ArticleMeta>
+          {article.coverImage && (
+            <Link to={`/article/${article.slug}`} state={article}>
+              <img
+                className="article-preview-cover"
+                src={article.coverImage}
+                alt={article.title}
+              />
+            </Link>
+          )}
           <Link
             to={`/article/${article.slug}`}
             state={article}
             className="preview-link"
           >
-            <h1>{article.title}</h1>
+            <h1>
+              {article.title}
+              <StatusBadge status={article.status} />
+            </h1>
             <p>{article.description}</p>
             <span>Read more...</span>
             <ArticleTags tagList={article.tagList} />

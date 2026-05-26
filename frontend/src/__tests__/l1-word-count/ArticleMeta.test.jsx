@@ -25,17 +25,17 @@ function renderArticleMeta(props = {}) {
 it("should display article word count when provided", () => {
   renderArticleMeta({ wordCount: 42 });
 
-  expect(screen.getByText("42 words")).toBeInTheDocument();
+  expect(screen.getByText("42 字")).toBeInTheDocument();
 });
 
 it("should display singular word count", () => {
   renderArticleMeta({ wordCount: 1 });
 
-  expect(screen.getByText("1 word")).toBeInTheDocument();
+  expect(screen.getByText("1 字")).toBeInTheDocument();
 });
 
 it("should not display word count when it is not provided", () => {
   renderArticleMeta();
 
-  expect(screen.queryByText(/words?/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/字/)).not.toBeInTheDocument();
 });
