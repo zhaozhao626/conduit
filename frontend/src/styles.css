@@ -1057,6 +1057,13 @@ fieldset[disabled] a.btn {
   background: none;
 }
 
+.tag-default.tag-hot {
+  background-color: #fff3cd;
+  border-color: #ffc107;
+  color: #856404;
+  font-weight: 600;
+}
+
 ul.tag-list {
   display: inline-block;
 }

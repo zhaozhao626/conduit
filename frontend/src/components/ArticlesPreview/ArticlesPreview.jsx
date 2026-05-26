@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import calcReadingCount from "../../helpers/readingCount";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
@@ -35,6 +36,12 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span
+              className="reading-count"
+              style={{ fontSize: '0.85em', color: '#999', marginLeft: '10px' }}
+            >
+              👁 {calcReadingCount(article)}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>

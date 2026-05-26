@@ -6,6 +6,7 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import calcWordCount from "../../helpers/wordCount";
 import getArticle from "../../services/getArticle";
 
 function Article() {
@@ -40,6 +41,14 @@ function Article() {
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
+            {body && (() => {
+              const { chars, minutes } = calcWordCount(body);
+              return (
+                <p style={{ color: '#999', fontSize: '0.9em', marginTop: '16px', borderTop: '1px solid #eee', paddingTop: '12px' }}>
+                  本文共 {chars} 字，预计阅读 {minutes} 分钟
+                </p>
+              );
+            })()}
             <ArticleTags tagList={tagList} />
           </div>
         </div>
