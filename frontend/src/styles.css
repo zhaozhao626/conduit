@@ -1524,3 +1524,54 @@ footer > .container {
   margin-right: 5px;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * TAG TOP-5 HIGHLIGHT
+ * ============================================================================ */
+
+/* Tag top-5 highlight */
+.tag-top {
+  background-color: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.tag-top:hover {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+  text-decoration: none;
+}
+.tag-top i {
+  margin-right: 0.25rem;
+  font-size: 0.7rem;
+}
+
+/* ============================================================================
+ * READING COUNT
+ * ============================================================================ */
+
+/* Reading count in article preview */
+.reading-count {
+  display: inline-block;
+  margin-left: 1rem;
+  font-size: 0.8rem;
+  font-weight: 300;
+  color: var(--text-light);
+}
+.reading-count i {
+  margin-right: 0.2rem;
+}
+
+/* ============================================================================
+ * ARTICLE WORD COUNT
+ * ============================================================================ */
+
+/* Article word count statistics */
+.article-word-count {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+.article-word-count i {
+  margin-right: 0.3rem;
+}

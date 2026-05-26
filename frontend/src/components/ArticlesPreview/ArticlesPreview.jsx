@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
+import { getReadingCount } from "../../helpers/readingCount";
 
 function ArticlesPreview({ articles, loading, updateArticles }) {
   const handleFav = (article) => {
@@ -35,6 +36,10 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="reading-count">
+              <i className="ion-eye"></i>
+              <span className="counter"> ({getReadingCount(article.slug)}) </span>
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
