@@ -23,8 +23,21 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const { author, tag, favorited, limit = 3, offset = 0, status } = req.query;
+
+    // Build where clause for status filtering
+    const where = {};
+    if (status === "draft") {
+      // Only the author themselves can see their own drafts
+      if (!loggedUser) throw new UnauthorizedError();
+      where.status = "draft";
+      where.userId = loggedUser.id;
+    } else {
+      where.status = "published";
+    }
+
     const searchOptions = {
+      where,
       include: [
         {
           model: Tag,
@@ -76,20 +89,35 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
-    if (!title) throw new FieldRequiredError("A title");
-    if (!description) throw new FieldRequiredError("A description");
-    if (!body) throw new FieldRequiredError("An article body");
+    const { title, description, body, tagList, coverImage, status: requestedStatus } = req.body.article;
+    const status = requestedStatus || "published";
 
-    const slug = slugify(title);
+    // Published articles require all fields
+    if (status !== "draft") {
+      if (!title) throw new FieldRequiredError("A title");
+      if (!description) throw new FieldRequiredError("A description");
+      if (!body) throw new FieldRequiredError("An article body");
+    }
+
+    // Generate slug
+    let slug;
+    if (title) {
+      slug = slugify(title);
+    } else {
+      slug = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
     const slugInDB = await Article.findOne({ where: { slug: slug } });
-    if (slugInDB) throw new AlreadyTakenError("Title");
+    if (slugInDB) {
+      slug = `${slug}-${Date.now()}`;
+    }
 
     const article = await Article.create({
       slug: slug,
-      title: title,
-      description: description,
-      body: body,
+      title: title || "Untitled Draft",
+      description: description || "",
+      body: body || "",
+      coverImage: coverImage || null,
+      status: status,
     });
 
     for (const tag of tagList) {
@@ -188,13 +216,27 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, coverImage, status } = req.body.article;
+
+    // If publishing a draft, validate required fields
+    if (status === "published" && article.status === "draft") {
+      const finalTitle = title || article.title;
+      const finalDescription = description || article.description;
+      const finalBody = body || article.body;
+
+      if (!finalTitle || finalTitle === "Untitled Draft" || !finalDescription || !finalBody) {
+        return res.status(422).json({ errors: { body: ["title, description, body are required to publish"] } });
+      }
+    }
+
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (coverImage !== undefined) article.coverImage = coverImage || null;
+    if (status !== undefined) article.status = status;
     await article.save();
 
     appendTagList(article.tagList, article);

@@ -37,6 +37,14 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "followerId",
         timestamps: false,
       });
+
+      // Comment Likes
+      this.belongsToMany(Comment, {
+        through: "CommentLikes",
+        as: "likedComments",
+        foreignKey: "userId",
+        timestamps: false,
+      });
     }
 
     toJSON() {

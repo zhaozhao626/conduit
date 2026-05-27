@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import dateFormatter from "../../helpers/dateFormatter";
+import dateFormatter, { isEdited } from "../../helpers/dateFormatter";
 import Avatar from "../Avatar";
 
-function ArticleMeta({ author, children, createdAt }) {
+function ArticleMeta({ author, children, createdAt, updatedAt }) {
   const { bio, followersCount, following, image, username } = author || {};
 
   return (
@@ -23,6 +23,11 @@ function ArticleMeta({ author, children, createdAt }) {
         </Link>
         <span className="date">{dateFormatter(createdAt)}</span>
       </div>
+      {isEdited(createdAt, updatedAt) && (
+        <span className="edited-info">
+          <i className="ion-edit"></i> Edited {dateFormatter(updatedAt)}
+        </span>
+      )}
       {children}
     </div>
   );

@@ -4,7 +4,7 @@ const {
   FieldRequiredError,
   ForbiddenError,
 } = require("../helper/customErrors");
-const { appendFollowers } = require("../helper/helpers");
+const { appendFollowers, appendLikes } = require("../helper/helpers");
 const { Article, Comment, User } = require("../models");
 
 //? All Comments for Article
@@ -25,6 +25,8 @@ const allComments = async (req, res, next) => {
     for (const comment of comments) {
       await appendFollowers(loggedUser, comment);
     }
+
+    await appendLikes(loggedUser, comments);
 
     res.json({ comments });
   } catch (error) {
@@ -84,4 +86,51 @@ const deleteComment = async (req, res, next) => {
   }
 };
 
-module.exports = { allComments, createComment, deleteComment };
+//* Toggle Comment Like
+const toggleLike = async (req, res, next) => {
+  try {
+    const { slug, commentId } = req.params;
+    const { loggedUser } = req;
+
+    if (!loggedUser) throw new UnauthorizedError();
+
+    const article = await Article.findOne({ where: { slug } });
+    if (!article) throw new NotFoundError("Article");
+
+    const comment = await Comment.findOne({
+      where: { id: commentId, articleId: article.id },
+      include: [
+        { model: User, as: "author", attributes: { exclude: ["email"] } },
+      ],
+    });
+    if (!comment) throw new NotFoundError("Comment");
+
+    const isLiked = await comment.hasLiker(loggedUser);
+
+    if (req.method === "POST" && !isLiked) {
+      await comment.addLiker(loggedUser);
+    } else if (req.method === "DELETE" && isLiked) {
+      await comment.removeLiker(loggedUser);
+    }
+
+    // Return updated state
+    const likesCount = await comment.countLikers();
+    const liked = await comment.hasLiker(loggedUser);
+
+    return res.json({
+      comment: {
+        id: comment.id,
+        body: comment.body,
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        author: comment.author,
+        likesCount,
+        liked,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { allComments, createComment, deleteComment, toggleLike };

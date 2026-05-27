@@ -5,14 +5,16 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = { title: "", description: "", body: "", tagList: "", coverImage: "" };
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, tagList, coverImage }, setForm] = useState(
     state || emptyForm,
   );
+  const [articleStatus, setArticleStatus] = useState(state?.status || "published");
   const [errorMessage, setErrorMessage] = useState("");
+  const [saving, setSaving] = useState(false);
   const { isAuth, headers, loggedUser } = useAuth();
 
   const navigate = useNavigate();
@@ -25,14 +27,18 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
+      .then(({ author: { username }, body, description, tagList, title, coverImage, status }) => {
         if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
+        setForm({ body, description, tagList, title, coverImage: coverImage || "" });
+        setArticleStatus(status || "published");
       })
       .catch(console.error);
 
-    return () => setForm(emptyForm);
+    return () => {
+      setForm(emptyForm);
+      setArticleStatus("published");
+    };
   }, [headers, isAuth, loggedUser.username, navigate, slug, state]);
 
   const inputHandler = (e) => {
@@ -48,10 +54,20 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
+  const handleSaveDraft = () => {
+    setSaving(true);
+    setErrorMessage("");
+
+    setArticle({ headers, slug, body, description, tagList, title, coverImage, status: "draft" })
+      .then((slug) => navigate(`/article/${slug}`))
+      .catch(setErrorMessage)
+      .finally(() => setSaving(false));
+  };
+
   const formSubmit = (e) => {
     e.preventDefault();
 
-    setArticle({ headers, slug, body, description, tagList, title })
+    setArticle({ headers, slug, body, description, tagList, title, coverImage, status: "published" })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
@@ -63,8 +79,14 @@ function ArticleEditorForm() {
         <FormFieldset
           placeholder="Article Title"
           name="title"
-          required
           value={title}
+          handler={inputHandler}
+        ></FormFieldset>
+
+        <FormFieldset
+          name="coverImage"
+          placeholder="Cover image URL (optional)"
+          value={coverImage}
           handler={inputHandler}
         ></FormFieldset>
 
@@ -72,7 +94,6 @@ function ArticleEditorForm() {
           normal
           placeholder="What's this article about?"
           name="description"
-          required
           value={description}
           handler={inputHandler}
         ></FormFieldset>
@@ -83,7 +104,6 @@ function ArticleEditorForm() {
             rows="8"
             placeholder="Write your article (in markdown)"
             name="body"
-            required
             value={body}
             onChange={inputHandler}
           ></textarea>
@@ -99,9 +119,27 @@ function ArticleEditorForm() {
           <div className="tag-list"></div>
         </FormFieldset>
 
-        <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
-          {slug ? "Update Article" : "Publish Article"}
-        </button>
+        <div className="article-editor-buttons">
+          {slug && articleStatus !== "draft" ? (
+            <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
+              Update Article
+            </button>
+          ) : (
+            <>
+              <button
+                className="btn btn-lg btn-outline-secondary"
+                type="button"
+                onClick={handleSaveDraft}
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Draft"}
+              </button>
+              <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
+                Publish Article
+              </button>
+            </>
+          )}
+        </div>
       </fieldset>
     </form>
   );

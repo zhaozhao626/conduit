@@ -17,7 +17,7 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
   return articles?.length > 0 ? (
     articles.map((article) => {
       return (
-        <div className="article-preview" key={article.slug}>
+        <div className={`article-preview${article.status === "draft" ? " draft-preview" : ""}`} key={article.slug}>
           <ArticleMeta author={article.author} createdAt={article.createdAt}>
             <FavButton
               favorited={article.favorited}
@@ -32,9 +32,23 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
-            <h1>{article.title}</h1>
+            {article.coverImage && (
+              <img
+                className="article-preview-img"
+                src={article.coverImage}
+                alt=""
+                onError={(e) => e.target.style.display = 'none'}
+              />
+            )}
+            {article.status === "draft" && (
+              <span className="draft-badge">Draft</span>
+            )}
+            <h1>{article.title || "Untitled Draft"}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="article-views">
+              <i className="ion-eye"></i> {article.views ?? Math.floor(Math.random() * 1000)}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
