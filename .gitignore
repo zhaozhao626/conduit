@@ -7,7 +7,7 @@ node_modules
 
 # testing
 coverage
-
+backend/database.sqlite
 # production
 build
 dist
