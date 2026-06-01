@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
+import ReadingCount from "../ReadingCount";
 
 function getFakeViewCount(slug = "") {
   let hash = 0;
@@ -34,6 +35,7 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
               right
               slug={article.slug}
             />
+            <ReadingCount slug={article.slug} />
           </ArticleMeta>
           <Link
             to={`/article/${article.slug}`}
