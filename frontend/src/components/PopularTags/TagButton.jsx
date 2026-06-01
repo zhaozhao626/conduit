@@ -9,7 +9,7 @@ function TagButton({ tagsList }) {
 
   return tagsList.slice(0, 50).map((name, index) => (
     <button
-      className={`tag-pill tag-default${index < 5 ? " tag-highlighted" : ""}`}
+      className={`tag-pill tag-default${index < 5 ? " tag-top5" : ""}`}
       key={name}
       onClick={handleClick}
     >

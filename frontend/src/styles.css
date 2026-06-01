@@ -1041,6 +1041,11 @@ fieldset[disabled] a.btn {
   transition: background 300ms ease;
 }
 
+.tag-pill.tag-default.tag-top5 {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
 .tag-default:hover {
   text-decoration: none;
   background-color: #eee;
@@ -1055,17 +1060,6 @@ fieldset[disabled] a.btn {
   border: 1px solid var(--border);
   color: var(--text-lighter);
   background: none;
-}
-
-.tag-default.tag-highlighted {
-  border-color: var(--brand);
-  background-color: #eef8f0;
-  color: var(--brand-dark);
-  font-weight: 400;
-}
-
-.tag-default.tag-highlighted:hover {
-  background-color: #ddeedf;
 }
 
 ul.tag-list {
