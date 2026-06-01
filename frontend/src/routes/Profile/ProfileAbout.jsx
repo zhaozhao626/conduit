@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Markdown from "markdown-to-jsx";
 import { useParams } from "react-router-dom";
 import getProfile from "../../services/getProfile";
 import { useAuth } from "../../context/AuthContext";
@@ -29,14 +30,14 @@ function ProfileAbout() {
   if (!bio) {
     return (
       <div className="article-preview profile-about-empty">
-        {username} hasn't written a bio yet.
+        No bio provided.
       </div>
     );
   }
 
   return (
     <div className="profile-about">
-      <p>{bio}</p>
+      <Markdown options={{ forceBlock: true }}>{bio}</Markdown>
     </div>
   );
 }
