@@ -6,12 +6,14 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import readingStats from "../../helpers/readingStats";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
   const { title, body, tagList, createdAt, author } = article || {};
+  const { wordCount, readingTime } = readingStats(body);
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -40,6 +42,11 @@ function Article() {
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
+            {wordCount > 0 && (
+              <p style={{ color: "var(--text-muted)", fontSize: "0.85rem", marginTop: "1rem" }}>
+                本文共 {wordCount} 字，预计阅读 {readingTime} 分钟
+              </p>
+            )}
             <ArticleTags tagList={tagList} />
           </div>
         </div>
