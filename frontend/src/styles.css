@@ -1057,6 +1057,21 @@ fieldset[disabled] a.btn {
   background: none;
 }
 
+.tag-highlighted {
+  border-color: var(--brand);
+  font-weight: 600;
+  background-color: rgba(51, 170, 68, 0.06);
+}
+
+.tag-highlighted:hover {
+  background-color: rgba(51, 170, 68, 0.12);
+}
+
+.tag-highlighted i {
+  font-size: 0.7rem;
+  margin-right: 0.25rem;
+}
+
 ul.tag-list {
   display: inline-block;
 }
