@@ -13,6 +13,7 @@ function TagButton({ tagsList }) {
       key={name}
       onClick={handleClick}
     >
+      {index < 5 && <i className="ion-pound"></i>}
       {name}
     </button>
   ));
