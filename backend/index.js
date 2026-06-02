@@ -1,6 +1,6 @@
 require("dotenv").config();
 const env = process.env.NODE_ENV || "development";
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT;
 const express = require("express");
 const cors = require("cors");
 const { sequelize } = require("./models");
