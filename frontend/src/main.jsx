@@ -14,6 +14,7 @@ import HomeArticles from "./routes/HomeArticles";
 import Login from "./routes/Login";
 import NotFound from "./routes/NotFound";
 import Profile from "./routes/Profile/Profile";
+import ProfileAbout from "./routes/Profile/ProfileAbout";
 import ProfileArticles from "./routes/Profile/ProfileArticles";
 import ProfileDrafts from "./routes/Profile/ProfileDrafts";
 import ProfileFavArticles from "./routes/Profile/ProfileFavArticles";
@@ -46,6 +47,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             <Route path="profile/:username" element={<Profile />}>
               <Route index element={<ProfileArticles />} />
               <Route path="favorites" element={<ProfileFavArticles />} />
+              <Route path="about" element={<ProfileAbout />} />
               <Route path="drafts" element={<ProfileDrafts />} />
             </Route>
           </Route>

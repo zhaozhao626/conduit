@@ -7,6 +7,7 @@ import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
 import relativeTime from "../../helpers/relativeTime";
+import { countWords, calcReadingTime } from "../../helpers/readingStats";
 import getArticle from "../../services/getArticle";
 
 function Article() {
@@ -45,6 +46,11 @@ function Article() {
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
+            {body && (
+              <p className="article-word-count">
+                本文共 {countWords(body)} 字，预计阅读 {calcReadingTime(countWords(body))} 分钟
+              </p>
+            )}
             <ArticleTags tagList={tagList} />
           </div>
         </div>
