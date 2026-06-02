@@ -32,6 +32,10 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
+            {article.coverImage && (
+              <img className="article-cover-preview" src={article.coverImage} alt={article.title} />
+            )}
+            {article.status === "draft" && <span className="badge badge-default">Draft</span>}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>

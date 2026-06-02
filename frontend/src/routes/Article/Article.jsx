@@ -6,12 +6,13 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import relativeTime from "../../helpers/relativeTime";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
-  const { title, body, tagList, createdAt, author } = article || {};
+  const { title, body, coverImage, tagList, createdAt, updatedAt, author } = article || {};
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -30,10 +31,14 @@ function Article() {
   return (
     <div className="article-page">
       <BannerContainer>
+        {coverImage && <img className="article-cover-full" src={coverImage} alt={title} />}
         <h1>{title}</h1>
         <ArticleMeta author={author} createdAt={createdAt}>
           <ArticlesButtons article={article} setArticle={setArticle} />
         </ArticleMeta>
+        {updatedAt && createdAt && new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 60000 && (
+          <span className="last-edited">最后编辑于 {relativeTime(updatedAt)}</span>
+        )}
       </BannerContainer>
 
       <div className="container page">

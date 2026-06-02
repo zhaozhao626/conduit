@@ -5,11 +5,11 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = { title: "", description: "", body: "", tagList: "", coverImage: "", status: "published" };
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, tagList, coverImage }, setForm] = useState(
     state || emptyForm,
   );
   const [errorMessage, setErrorMessage] = useState("");
@@ -25,10 +25,10 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
+      .then(({ author: { username }, body, coverImage, description, status, tagList, title }) => {
         if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
+        setForm({ body, coverImage: coverImage || "", description, status: status || "published", tagList, title });
       })
       .catch(console.error);
 
@@ -48,10 +48,12 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
-  const formSubmit = (e) => {
-    e.preventDefault();
+  const formSubmit = (e, overrideStatus) => {
+    if (e) e.preventDefault();
 
-    setArticle({ headers, slug, body, description, tagList, title })
+    const finalStatus = overrideStatus || "published";
+
+    setArticle({ headers, slug, body, coverImage, description, status: finalStatus, tagList, title })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
@@ -91,6 +93,14 @@ function ArticleEditorForm() {
 
         <FormFieldset
           normal
+          placeholder="Cover image URL (optional)"
+          name="coverImage"
+          value={coverImage}
+          handler={inputHandler}
+        />
+
+        <FormFieldset
+          normal
           placeholder="Enter tags"
           name="tags"
           value={tagList}
@@ -101,6 +111,15 @@ function ArticleEditorForm() {
 
         <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
           {slug ? "Update Article" : "Publish Article"}
+        </button>
+
+        <button
+          className="btn btn-lg btn-outline-secondary pull-xs-right"
+          type="button"
+          style={{ marginRight: "0.5rem" }}
+          onClick={(e) => formSubmit(e, "draft")}
+        >
+          Save as Draft
         </button>
       </fieldset>
     </form>

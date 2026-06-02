@@ -1524,3 +1524,51 @@ footer > .container {
   margin-right: 5px;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * COVER IMAGE
+ * ============================================================================ */
+
+.article-cover-preview {
+  max-height: 100px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.article-cover-full {
+  max-height: 400px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+/* ============================================================================
+ * LAST EDITED
+ * ============================================================================ */
+
+.last-edited {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+/* ============================================================================
+ * DRAFT BADGE
+ * ============================================================================ */
+
+.badge.badge-default {
+  display: inline-block;
+  padding: 0.25em 0.6em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-light);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+  vertical-align: middle;
+}
