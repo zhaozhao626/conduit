@@ -24,12 +24,6 @@ const allComments = async (req, res, next) => {
 
     for (const comment of comments) {
       await appendFollowers(loggedUser, comment);
-
-      if (loggedUser) {
-        comment.dataValues.liked = await comment.hasLike(loggedUser);
-      } else {
-        comment.dataValues.liked = false;
-      }
     }
 
     res.json({ comments });
@@ -59,7 +53,6 @@ const createComment = async (req, res, next) => {
 
     delete loggedUser.dataValues.token;
     comment.dataValues.author = loggedUser;
-    comment.dataValues.liked = false;
     await appendFollowers(loggedUser, loggedUser);
 
     res.status(201).json({ comment });
@@ -91,39 +84,4 @@ const deleteComment = async (req, res, next) => {
   }
 };
 
-//* Toggle Like on Comment (idempotent)
-const toggleLike = async (req, res, next) => {
-  try {
-    const { loggedUser } = req;
-    if (!loggedUser) throw new UnauthorizedError();
-
-    const { commentId } = req.params;
-
-    const comment = await Comment.findByPk(commentId);
-    if (!comment) throw new NotFoundError("Comment");
-
-    const alreadyLiked = await comment.hasLike(loggedUser);
-
-    if (req.method === "POST") {
-      if (!alreadyLiked) {
-        await comment.addLike(loggedUser);
-        comment.likeCount = (comment.likeCount || 0) + 1;
-        await comment.save();
-      }
-    } else if (req.method === "DELETE") {
-      if (alreadyLiked) {
-        await comment.removeLike(loggedUser);
-        comment.likeCount = Math.max(0, (comment.likeCount || 0) - 1);
-        await comment.save();
-      }
-    }
-
-    comment.dataValues.liked = await comment.hasLike(loggedUser);
-
-    res.json({ comment });
-  } catch (error) {
-    next(error);
-  }
-};
-
-module.exports = { allComments, createComment, deleteComment, toggleLike };
+module.exports = { allComments, createComment, deleteComment };

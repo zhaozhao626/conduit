@@ -3,14 +3,6 @@ import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
 
-function getFakeViewCount(slug = "") {
-  let hash = 0;
-  for (let i = 0; i < slug.length; i++) {
-    hash = (hash * 31 + slug.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash % 9800) + 200;
-}
-
 function ArticlesPreview({ articles, loading, updateArticles }) {
   const handleFav = (article) => {
     const items = [...articles];
@@ -40,24 +32,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
-            {article.coverImage && (
-              <img
-                className="preview-cover-image"
-                src={article.coverImage}
-                alt={article.title}
-              />
-            )}
-            <h1>
-              {article.title || "Untitled draft"}
-              {article.status === "draft" && (
-                <span className="draft-label">Draft</span>
-              )}
-            </h1>
+            <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
-            <span className="reading-count">
-              <i className="ion-eye"></i> {getFakeViewCount(article.slug)}
-            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
