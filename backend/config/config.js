@@ -19,7 +19,8 @@ module.exports = {
     password: process.env.TEST_DB_PASSWORD,
     database: process.env.TEST_DB_NAME,
     host: process.env.TEST_DB_HOSTNAME,
-    dialect: process.env.TEST_DB_DIALECT,
+    dialect: process.env.TEST_DB_DIALECT || "sqlite",
+    storage: process.env.TEST_DB_NAME || ":memory:",
     logging: parseLogging(process.env.TEST_DB_LOGGING),
   },
   production: {

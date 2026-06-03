@@ -13,6 +13,13 @@ module.exports = (sequelize, DataTypes) => {
       // Comments
       this.belongsTo(Article, { foreignKey: "articleId" });
       this.belongsTo(User, { as: "author", foreignKey: "userId" });
+
+      // Comment Likes (idempotent via belongsToMany through CommentLikes)
+      this.belongsToMany(User, {
+        through: "CommentLikes",
+        foreignKey: "commentId",
+        timestamps: false,
+      });
     }
 
     toJSON() {

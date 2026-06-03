@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -rf node_modules/sqlite3)",
+      "Bash(npm install *)",
+      "Bash(nvm list *)",
+      "Bash(npm uninstall *)",
+      "Bash(node index.js)",
+      "Bash(kill %1)",
+      "Bash(where fnm *)",
+      "Bash(where volta *)",
+      "Bash(where nvs *)",
+      "Bash(winget install *)"
+    ]
+  }
+}

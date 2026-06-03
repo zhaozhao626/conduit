@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
+import { generateFakeViewCount } from "../../helpers/readingStats";
 
 function ArticlesPreview({ articles, loading, updateArticles }) {
   const handleFav = (article) => {
@@ -32,9 +33,16 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
+            {article.coverImage && (
+              <img className="article-cover-preview" src={article.coverImage} alt={article.title} />
+            )}
+            {article.status === "draft" && <span className="badge badge-default">Draft</span>}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="article-read-count">
+              <i className="ion-eye"></i> {generateFakeViewCount(article.slug)}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
