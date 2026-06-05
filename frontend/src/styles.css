@@ -18,7 +18,7 @@
  * User: user-info, user-img, user-pic
  * Misc: banner, logo-font, sidebar, feed-toggle, error-messages, counter,
  *       preview-link, author, date, info, attribution, active, disabled,
- *       pull-xs-right, text-xs-center, empty-feed-message
+ *       pull-xs-right, text-xs-center, empty-feed-message, views-count
  *
  * NOTE: auth-page, settings-page, and empty-feed-message are semantic hooks
  * used in templates but require no dedicated styles.
@@ -1222,6 +1222,17 @@ footer .attribution {
   font-weight: 300;
   color: var(--text-light);
   vertical-align: middle;
+}
+
+.views-count {
+  color: var(--text-light);
+  font-size: 0.8rem;
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.views-count i {
+  margin-right: 0.25rem;
 }
 
 .article-preview .preview-link ul {
