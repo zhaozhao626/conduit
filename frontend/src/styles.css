@@ -1475,6 +1475,15 @@ footer > .container {
   opacity: 1;
 }
 
+.article-page .article-source-link {
+  margin-top: 1rem;
+}
+
+.article-page .article-source-link a {
+  color: var(--green);
+  font-weight: 600;
+}
+
 /* ============================================================================
  * PROFILE PAGE
  * ============================================================================ */

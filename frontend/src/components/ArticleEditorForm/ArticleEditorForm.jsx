@@ -5,11 +5,17 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = {
+  title: "",
+  description: "",
+  body: "",
+  sourceUrl: "",
+  tagList: "",
+};
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, sourceUrl, tagList }, setForm] = useState(
     state || emptyForm,
   );
   const [errorMessage, setErrorMessage] = useState("");
@@ -25,11 +31,26 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
-        if (username !== loggedUser.username) redirect();
+      .then(
+        ({
+          author: { username },
+          body,
+          description,
+          sourceUrl = "",
+          tagList,
+          title,
+        }) => {
+          if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
-      })
+          setForm({
+            body,
+            description,
+            sourceUrl: sourceUrl || "",
+            tagList,
+            title,
+          });
+        },
+      )
       .catch(console.error);
 
     return () => setForm(emptyForm);
@@ -51,7 +72,7 @@ function ArticleEditorForm() {
   const formSubmit = (e) => {
     e.preventDefault();
 
-    setArticle({ headers, slug, body, description, tagList, title })
+    setArticle({ headers, slug, body, description, sourceUrl, tagList, title })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
@@ -74,6 +95,15 @@ function ArticleEditorForm() {
           name="description"
           required
           value={description}
+          handler={inputHandler}
+        ></FormFieldset>
+
+        <FormFieldset
+          normal
+          placeholder="Source URL (optional)"
+          name="sourceUrl"
+          type="url"
+          value={sourceUrl}
           handler={inputHandler}
         ></FormFieldset>
 
