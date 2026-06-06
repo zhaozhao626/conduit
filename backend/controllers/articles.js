@@ -18,6 +18,11 @@ const includeOptions = [
   { model: User, as: "author", attributes: { exclude: ["email"] } },
 ];
 
+const calculateReadingTimeMinutes = (body = "") => {
+  const words = String(body).trim().split(/\s+/).filter(Boolean);
+  return Math.max(1, Math.ceil(words.length / 200));
+};
+
 //? All Articles - by Author/by Tag/Favorited by user
 const allArticles = async (req, res, next) => {
   try {
@@ -91,6 +96,7 @@ const createArticle = async (req, res, next) => {
       description: description,
       body: body,
       coverImage: coverImage || null,
+      readingTimeMinutes: calculateReadingTimeMinutes(body),
     });
 
     for (const tag of tagList) {
@@ -195,7 +201,10 @@ const updateArticle = async (req, res, next) => {
       article.title = title;
     }
     if (description) article.description = description;
-    if (body) article.body = body;
+    if (body) {
+      article.body = body;
+      article.readingTimeMinutes = calculateReadingTimeMinutes(body);
+    }
     if ("coverImage" in req.body.article) {
       article.coverImage = coverImage || null;
     }
@@ -243,4 +252,5 @@ module.exports = {
   updateArticle,
   deleteArticle,
   articlesFeed,
+  calculateReadingTimeMinutes,
 };

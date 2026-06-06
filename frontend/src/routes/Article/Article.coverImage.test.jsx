@@ -66,3 +66,24 @@ describe("Article detail coverImage rendering", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 });
+
+describe("Article detail readingTimeMinutes rendering", () => {
+  test("renders reading time when present", () => {
+    routerState.locationState = {
+      ...baseArticle,
+      readingTimeMinutes: 5,
+    };
+
+    render(<Article />);
+
+    expect(screen.getByText("5 min read")).toBeInTheDocument();
+  });
+
+  test("does not render reading time when absent", () => {
+    routerState.locationState = { ...baseArticle };
+
+    render(<Article />);
+
+    expect(screen.queryByText(/min read/)).not.toBeInTheDocument();
+  });
+});

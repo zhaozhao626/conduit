@@ -43,3 +43,23 @@ describe("ArticlesPreview coverImage rendering", () => {
     expect(screen.getAllByRole("img")).toHaveLength(1);
   });
 });
+
+describe("ArticlesPreview readingTimeMinutes rendering", () => {
+  test("renders reading time only when an article has it", () => {
+    render(
+      <MemoryRouter>
+        <ArticlesPreview
+          articles={[
+            { ...baseArticle, readingTimeMinutes: 3 },
+            { ...baseArticle, slug: "without-reading-time" },
+          ]}
+          updateArticles={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("3 min read")).toBeInTheDocument();
+    expect(screen.getAllByText("Read more...")).toHaveLength(2);
+    expect(screen.queryByText("undefined min read")).not.toBeInTheDocument();
+  });
+});

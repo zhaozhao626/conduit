@@ -115,3 +115,102 @@ describe("articles controller coverImage handling", () => {
     expect(res.json).toHaveBeenCalledWith({ article });
   });
 });
+
+describe("articles controller readingTimeMinutes handling", () => {
+  afterEach(() => {
+    delete require.cache[controllerPath];
+    delete require.cache[modelsPath];
+    delete require.cache[helpersPath];
+  });
+
+  test("createArticle calculates readingTimeMinutes from the request body", async () => {
+    const article = {
+      addTagList: vi.fn(),
+      dataValues: {},
+      setAuthor: vi.fn(),
+      countUsers: vi.fn().mockResolvedValue(0),
+      hasUser: vi.fn().mockResolvedValue(false),
+    };
+    const { controller, Article } = loadController({ article });
+    const req = {
+      loggedUser: createLoggedUser(),
+      body: {
+        article: {
+          title: "Reading time title",
+          description: "Description",
+          body: Array.from({ length: 201 }, (_, index) => `word${index}`).join(" "),
+          tagList: [],
+        },
+      },
+    };
+    const res = createResponse();
+
+    await controller.createArticle(req, res, vi.fn());
+
+    expect(Article.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        readingTimeMinutes: 2,
+      }),
+    );
+    expect(res.status).toHaveBeenCalledWith(201);
+  });
+
+  test("updateArticle recalculates readingTimeMinutes when body changes", async () => {
+    const article = {
+      author: { id: 1 },
+      body: "Old body",
+      dataValues: {},
+      readingTimeMinutes: 1,
+      save: vi.fn().mockResolvedValue(undefined),
+      countUsers: vi.fn().mockResolvedValue(0),
+      getAuthor: vi.fn(),
+      hasUser: vi.fn().mockResolvedValue(false),
+      tagList: [],
+    };
+    const { controller, Article } = loadController({ article });
+    Article.findOne.mockResolvedValue(article);
+    const req = {
+      loggedUser: createLoggedUser(),
+      params: { slug: "reading-time-title" },
+      body: {
+        article: {
+          body: Array.from({ length: 401 }, (_, index) => `word${index}`).join(" "),
+        },
+      },
+    };
+    const res = createResponse();
+
+    await controller.updateArticle(req, res, vi.fn());
+
+    expect(article.readingTimeMinutes).toBe(3);
+    expect(article.save).toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ article });
+  });
+
+  test("updateArticle keeps readingTimeMinutes when body is omitted", async () => {
+    const article = {
+      author: { id: 1 },
+      dataValues: {},
+      readingTimeMinutes: 4,
+      save: vi.fn().mockResolvedValue(undefined),
+      countUsers: vi.fn().mockResolvedValue(0),
+      getAuthor: vi.fn(),
+      hasUser: vi.fn().mockResolvedValue(false),
+      tagList: [],
+    };
+    const { controller, Article } = loadController({ article });
+    Article.findOne.mockResolvedValue(article);
+    const req = {
+      loggedUser: createLoggedUser(),
+      params: { slug: "reading-time-title" },
+      body: { article: { description: "Updated description" } },
+    };
+    const res = createResponse();
+
+    await controller.updateArticle(req, res, vi.fn());
+
+    expect(article.readingTimeMinutes).toBe(4);
+    expect(article.save).toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({ article });
+  });
+});

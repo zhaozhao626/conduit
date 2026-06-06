@@ -1533,6 +1533,13 @@ footer > .container {
   max-height: 200px;
 }
 
+.article-reading-time {
+  display: block;
+  color: var(--text-disabled);
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
 /* ============================================================================
  * EDITOR PAGE
  * ============================================================================ */

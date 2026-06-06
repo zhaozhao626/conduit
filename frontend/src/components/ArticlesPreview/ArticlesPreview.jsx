@@ -41,6 +41,11 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             )}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
+            {article.readingTimeMinutes && (
+              <span className="article-reading-time">
+                {article.readingTimeMinutes} min read
+              </span>
+            )}
             <span>Read more...</span>
             <ArticleTags tagList={article.tagList} />
           </Link>

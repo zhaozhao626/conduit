@@ -46,6 +46,11 @@ function Article() {
                 className="article-cover-img"
               />
             )}
+            {article.readingTimeMinutes && (
+              <p className="article-reading-time">
+                {article.readingTimeMinutes} min read
+              </p>
+            )}
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
             <ArticleTags tagList={tagList} />
           </div>
