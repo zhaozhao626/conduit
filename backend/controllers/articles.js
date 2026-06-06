@@ -18,6 +18,11 @@ const includeOptions = [
   { model: User, as: "author", attributes: { exclude: ["email"] } },
 ];
 
+const calculateReadingTimeMinutes = (body = "") => {
+  const words = String(body).trim().split(/\s+/).filter(Boolean);
+  return Math.max(1, Math.ceil(words.length / 200));
+};
+
 //? All Articles - by Author/by Tag/Favorited by user
 const allArticles = async (req, res, next) => {
   try {
@@ -76,7 +81,7 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, coverImage } = req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
@@ -90,6 +95,8 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      coverImage: coverImage || null,
+      readingTimeMinutes: calculateReadingTimeMinutes(body),
     });
 
     for (const tag of tagList) {
@@ -188,13 +195,19 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, coverImage } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
-    if (body) article.body = body;
+    if (body) {
+      article.body = body;
+      article.readingTimeMinutes = calculateReadingTimeMinutes(body);
+    }
+    if ("coverImage" in req.body.article) {
+      article.coverImage = coverImage || null;
+    }
     await article.save();
 
     appendTagList(article.tagList, article);
@@ -239,4 +252,5 @@ module.exports = {
   updateArticle,
   deleteArticle,
   articlesFeed,
+  calculateReadingTimeMinutes,
 };

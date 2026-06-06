@@ -32,8 +32,20 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
+            {article.coverImage && (
+              <img
+                src={article.coverImage}
+                alt={`Cover for ${article.title}`}
+                className="article-cover-img"
+              />
+            )}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
+            {article.readingTimeMinutes && (
+              <span className="article-reading-time">
+                {article.readingTimeMinutes} min read
+              </span>
+            )}
             <span>Read more...</span>
             <ArticleTags tagList={article.tagList} />
           </Link>

@@ -1516,6 +1516,31 @@ footer > .container {
 }
 
 /* ============================================================================
+ * COVER IMAGE
+ * ============================================================================ */
+
+.article-cover-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.article-preview .article-cover-img {
+  max-height: 200px;
+}
+
+.article-reading-time {
+  display: block;
+  color: var(--text-disabled);
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ============================================================================
  * EDITOR PAGE
  * ============================================================================ */
 
