@@ -18,6 +18,14 @@ const includeOptions = [
   { model: User, as: "author", attributes: { exclude: ["email"] } },
 ];
 
+const normalizeSourceUrl = (sourceUrl) => {
+  if (sourceUrl === null) return null;
+  if (typeof sourceUrl !== "string") return undefined;
+
+  const trimmed = sourceUrl.trim();
+  return trimmed ? trimmed : null;
+};
+
 //? All Articles - by Author/by Tag/Favorited by user
 const allArticles = async (req, res, next) => {
   try {
@@ -76,7 +84,7 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, sourceUrl } = req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
@@ -90,9 +98,10 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      sourceUrl: normalizeSourceUrl(sourceUrl) ?? null,
     });
 
-    for (const tag of tagList) {
+    for (const tag of tagList || []) {
       const tagInDB = await Tag.findByPk(tag.trim());
 
       if (tagInDB) {
@@ -188,13 +197,16 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, sourceUrl } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (Object.hasOwn(req.body.article, "sourceUrl")) {
+      article.sourceUrl = normalizeSourceUrl(sourceUrl) ?? null;
+    }
     await article.save();
 
     appendTagList(article.tagList, article);
