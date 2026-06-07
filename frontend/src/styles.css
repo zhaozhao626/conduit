@@ -1351,6 +1351,14 @@ footer > .container {
   margin-bottom: 2rem;
 }
 
+.article-page .article-reading-stats {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+  font-family: 'Source Sans Pro', sans-serif;
+}
+
 .article-page .article-content h1,
 .article-page .article-content h2,
 .article-page .article-content h3,
