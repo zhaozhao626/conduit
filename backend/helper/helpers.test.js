@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 const { slugify } = require("./helpers");
 
 describe("Slugify", () => {
@@ -21,8 +22,8 @@ describe("appendCommentLikes", () => {
   test("sets liked=false and likeCount=0 when no loggedUser", async () => {
     const comment = {
       dataValues: {},
-      hasUser: jest.fn().mockResolvedValue(false),
-      countUsers: jest.fn().mockResolvedValue(0),
+      hasUser: vi.fn().mockResolvedValue(false),
+      countUsers: vi.fn().mockResolvedValue(0),
     };
     await appendCommentLikes(null, comment);
     expect(comment.dataValues.liked).toBe(false);
@@ -32,8 +33,8 @@ describe("appendCommentLikes", () => {
   test("sets liked=true and likeCount=1 when user has liked", async () => {
     const comment = {
       dataValues: {},
-      hasUser: jest.fn().mockResolvedValue(true),
-      countUsers: jest.fn().mockResolvedValue(1),
+      hasUser: vi.fn().mockResolvedValue(true),
+      countUsers: vi.fn().mockResolvedValue(1),
     };
     const loggedUser = { id: 1 };
     await appendCommentLikes(loggedUser, comment);
@@ -45,8 +46,8 @@ describe("appendCommentLikes", () => {
   test("sets liked=false and likeCount=3 when user has not liked but 3 total likes", async () => {
     const comment = {
       dataValues: {},
-      hasUser: jest.fn().mockResolvedValue(false),
-      countUsers: jest.fn().mockResolvedValue(3),
+      hasUser: vi.fn().mockResolvedValue(false),
+      countUsers: vi.fn().mockResolvedValue(3),
     };
     const loggedUser = { id: 2 };
     await appendCommentLikes(loggedUser, comment);
