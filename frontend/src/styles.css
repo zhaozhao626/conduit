@@ -1041,6 +1041,23 @@ fieldset[disabled] a.btn {
   transition: background 300ms ease;
 }
 
+.tag-top5 {
+  background-color: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.tag-top5:hover {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+  text-decoration: none;
+}
+
+.tag-top5 i {
+  margin-right: 0.25rem;
+  font-size: 0.75rem;
+}
+
 .tag-default:hover {
   text-decoration: none;
   background-color: #eee;
