@@ -17,13 +17,17 @@
   ],
   "scripts": {
     "dev": "concurrently --names \"Node,Vite\" -c \"green,blue\" \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "lint": "eslint .",
+    "lint:strict": "eslint . --max-warnings=0",
     "sqlz": "npx -w backend sequelize-cli",
     "start": "npm run build -w frontend && npm run start -w backend",
     "test": "vitest"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
     "@vitejs/plugin-react-swc": "^4.2.3",
     "concurrently": "^9.2.1",
+    "eslint": "^9.39.2",
     "vitest": "^4.0.18"
   },
   "dependencies": {

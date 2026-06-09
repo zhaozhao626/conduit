@@ -1187,6 +1187,15 @@ footer .attribution {
   display: block;
 }
 
+.article-meta .info .article-last-edited {
+  color: var(--text-light);
+  font-size: 0.75rem;
+  font-style: italic;
+  opacity: 0.75;
+  display: block;
+  margin-top: 0.15rem;
+}
+
 .article-preview {
   border-top: 1px solid #eee;
   padding: 1.5rem 0;
@@ -1523,4 +1532,29 @@ footer > .container {
   font-size: 0.6rem;
   margin-right: 5px;
   cursor: pointer;
+}
+.editor-page .tag-list i {
+  font-size: 0.6rem;
+  margin-right: 5px;
+  cursor: pointer;
+}
+
+/* ============================================================================
+ * COVER IMAGE STYLES
+ * ============================================================================ */
+
+.article-cover-thumb {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.article-cover {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
 }
