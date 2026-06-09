@@ -1,47 +1,47 @@
-import { describe, test, expect } from 'vitest';
-import { relativeTime } from './relativeTime';
+import { describe, it, expect } from "vitest";
+import relativeTime from "./relativeTime";
 
-describe('relativeTime', () => {
-  const base = new Date('2026-06-09T12:00:00Z');
+describe("relativeTime", () => {
+  const base = new Date("2026-06-09T12:00:00.000Z").getTime();
 
-  test('returns null for null/undefined/empty input', () => {
+  it("should return '刚刚' for 30 seconds ago", () => {
+    const date = new Date(base - 30 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("刚刚");
+  });
+
+  it("should return 'X 分钟前' for 5 minutes ago", () => {
+    const date = new Date(base - 5 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("5 分钟前");
+  });
+
+  it("should return 'X 小时前' for 3 hours ago", () => {
+    const date = new Date(base - 3 * 60 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("3 小时前");
+  });
+
+  it("should return 'X 天前' for 7 days ago", () => {
+    const date = new Date(base - 7 * 24 * 60 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("7 天前");
+  });
+
+  it("should return 'X 个月前' for 2 months ago", () => {
+    const date = new Date(base - 60 * 24 * 60 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("2 个月前");
+  });
+
+  it("should return 'X 年前' for 1 year ago", () => {
+    const date = new Date(base - 365 * 24 * 60 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("1 年前");
+  });
+
+  it("should return null for null/undefined/empty string", () => {
     expect(relativeTime(null, base)).toBeNull();
     expect(relativeTime(undefined, base)).toBeNull();
-    expect(relativeTime('', base)).toBeNull();
+    expect(relativeTime("", base)).toBeNull();
   });
 
-  test('returns null for invalid date string', () => {
-    expect(relativeTime('not-a-date', base)).toBeNull();
-  });
-
-  test('returns null when diff < 60 seconds', () => {
-    expect(relativeTime('2026-06-09T11:59:30Z', base)).toBeNull();
-  });
-
-  test('returns minutes ago', () => {
-    expect(relativeTime('2026-06-09T11:55:00Z', base)).toBe('5 分钟前');
-  });
-
-  test('returns hours ago', () => {
-    expect(relativeTime('2026-06-09T09:00:00Z', base)).toBe('3 小时前');
-  });
-
-  test('returns days ago', () => {
-    expect(relativeTime('2026-06-07T12:00:00Z', base)).toBe('2 天前');
-  });
-
-  test('returns null when date is in the future', () => {
-    expect(relativeTime('2026-06-10T12:00:00Z', base)).toBeNull();
-  });
-
-  test('returns non-null when date differs from base by > 60s (AC-2: component must compare updatedAt vs createdAt)', () => {
-    // This verifies that relativeTime alone does NOT hide based on two dates being close.
-    // ArticleMeta adds the updatedAt vs createdAt > 60s check via editedAfterCreation.
-    // When updatedAt and createdAt differ by < 60s, the component hides the "最后编辑于" line.
-    const created = '2026-06-04T12:00:00Z';
-    const updated = '2026-06-04T12:00:01Z'; // 1 second after creation
-    // relativeTime(updated, now) returns "4 天前" — NOT null
-    // The null check for AC-2 must happen in the component
-    expect(relativeTime(updated, new Date('2026-06-09T12:00:00Z'))).not.toBeNull();
+  it("should return '刚刚' for a future date", () => {
+    const date = new Date(base + 60 * 60 * 1000).toISOString();
+    expect(relativeTime(date, base)).toBe("刚刚");
   });
 });

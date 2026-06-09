@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import dateFormatter from "../../helpers/dateFormatter";
-import { relativeTime } from "../../helpers/relativeTime";
+import relativeTime from "../../helpers/relativeTime";
 import Avatar from "../Avatar";
 
 function ArticleMeta({ author, children, createdAt, updatedAt }) {
@@ -27,7 +27,7 @@ function ArticleMeta({ author, children, createdAt, updatedAt }) {
         </Link>
         <span className="date">{dateFormatter(createdAt)}</span>
         {lastEdited && editedAfterCreation && (
-          <span className="article-last-edited">最后编辑于 {lastEdited}</span>
+          <span className="date">最后编辑于 {lastEdited}</span>
         )}
       </div>
       {children}
