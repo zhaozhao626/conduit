@@ -1,0 +1,38 @@
+name: Conduit Quality Gates
+
+on:
+  push:
+    branches:
+      - main
+      - feature/**
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: conduit-quality-gates-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    name: Lint, test, and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint strict
+        run: npm run lint:strict
+
+      - name: Test
+        run: npm test -- --run
+
+      - name: Build frontend
+        run: npm run build -w frontend
