@@ -32,6 +32,7 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             state={article}
             className="preview-link"
           >
+            {article.coverImage && <img className="article-cover-thumb" src={article.coverImage} alt="" />}
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>

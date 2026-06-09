@@ -1,0 +1,50 @@
+---
+schema_version: "pattern-v1"
+id: "pattern-conditional-relative-time-display"
+title: "条件展示相对时间元数据"
+description: >
+  当需求要求在页面上展示某个时间字段的「X 分钟前/X 小时前」相对时间描述，
+  且需要在时间差过小时隐藏该展示时，应采用「纯函数工具 + 组件双层条件」模式。
+  工具函数负责格式化和单值边界（null/无效/< 阈值），组件负责双值比较边界（updatedAt vs createdAt）。
+  该模式确保工具函数可独立测试，组件逻辑清晰可读。
+
+status: "draft"
+evidence_runs: ["req-871d763b737b"]
+
+applies_when:
+  actions: ["display"]
+  entities: ["article", "post", "comment", "任何有 updatedAt 的实体"]
+  surfaces: ["frontend"]
+  tactic: "display-field"
+  requirement_shapes:
+    - "展示某个时间字段的相对时间描述（X 分钟前/X 小时前/X 天前）"
+    - "需要在时间差小于某个阈值时隐藏展示"
+    - "时间字段可能为 null/undefined，需要优雅降级"
+
+not_applies_when:
+  - "需求要求展示绝对时间格式（如 2026-06-09 12:00），不需要相对时间"
+  - "后端已经返回格式化好的相对时间字符串，前端无需自行计算"
+  - "时间展示不需要条件隐藏，始终显示"
+
+checks:
+  - "新建的工具函数是否有完整的 null/undefined/空字符串/无效日期边界测试？"
+  - "工具函数是否接受可选的 baseDate 参数以便测试固定时间？"
+  - "组件层是否有双字段比较逻辑（如 updatedAt vs createdAt）？"
+  - "阈值常量（如 60000ms）是否语义化命名或有注释说明？"
+  - "时间字段为 null/undefined 时，组件是否不报错且不展示该行？"
+  - "工具函数的测试是否独立于组件（纯函数可单独验证）？"
+
+risks:
+  - "工具函数不接受 baseDate 参数时，测试会依赖当前时间导致不稳定"
+  - "仅在工具函数层做 null check，遗漏了两时间字段差值过小时应隐藏的场景"
+  - "时区问题：使用 new Date(dateString) 在不同浏览器/Node 版本下解析行为不一致，建议使用 ISO 8601 格式"
+  - "阈值硬编码为魔法数字（如 60000），后续维护时不易理解含义"
+
+test_guidance:
+  - "为工具函数写独立的 focused tests，覆盖：null/undefined 输入、无效日期字符串、差值 < 阈值、分钟/小时/天各一例、未来日期"
+  - "工具函数测试应使用固定的 baseDate 参数消除时间依赖"
+  - "组件测试应覆盖：updatedAt 有值且 > 阈值时展示、updatedAt ≈ createdAt 时隐藏、updatedAt 为 null 时不报错"
+  - "如果项目有 vitest，将 globals: true 配置到 vitest.config 中简化测试文件导入"
+
+skill_draft_eligible: false
+skill_draft_note: "当前仅 1 次交付证据，需要至少 2-3 次不同项目/场景的稳定复用后才可晋升为 SkillDraft"
