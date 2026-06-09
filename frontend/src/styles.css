@@ -1187,6 +1187,15 @@ footer .attribution {
   display: block;
 }
 
+.article-meta .info .article-last-edited {
+  color: var(--text-light);
+  font-size: 0.75rem;
+  font-style: italic;
+  opacity: 0.75;
+  display: block;
+  margin-top: 0.15rem;
+}
+
 .article-preview {
   border-top: 1px solid #eee;
   padding: 1.5rem 0;
