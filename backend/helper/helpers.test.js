@@ -1,4 +1,5 @@
-const { slugify } = require("./helpers");
+import { describe, test, expect } from "vitest";
+import { slugify } from "./helpers.js";
 
 describe("Slugify", () => {
   const stringsArray = [
