@@ -27,6 +27,13 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
               slug={article.slug}
             />
           </ArticleMeta>
+          {article.coverImage && (
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="article-cover-image"
+            />
+          )}
           <Link
             to={`/article/${article.slug}`}
             state={article}
