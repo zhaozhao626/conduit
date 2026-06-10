@@ -5,6 +5,7 @@ import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
 import CommentAuthor from "./CommentAuthor";
+import LikeButton from "../LikeButton";
 
 function CommentList({ triggerUpdate, updateComments }) {
   const [comments, setComments] = useState([]);
@@ -12,8 +13,8 @@ function CommentList({ triggerUpdate, updateComments }) {
   const { slug } = useParams();
 
   useEffect(() => {
-    getComments({ slug }).then(setComments).catch(console.error);
-  }, [slug, triggerUpdate]);
+    getComments({ slug, headers }).then(setComments).catch(console.error);
+  }, [slug, triggerUpdate, headers]);
 
   const handleClick = (commentId) => {
     if (!isAuth) alert("You need to login first");
@@ -26,28 +27,49 @@ function CommentList({ triggerUpdate, updateComments }) {
       .catch(console.error);
   };
 
+  const handleLike = () => {
+    getComments({ slug, headers }).then(setComments).catch(console.error);
+  };
+
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
-      return (
-        <div className="card" key={id}>
-          <div className="card-block">
-            <p className="card-text">{body}</p>
+    comments.map(
+      ({
+        author,
+        author: { username },
+        body,
+        createdAt,
+        id,
+        liked,
+        likeCount,
+      }) => {
+        return (
+          <div className="card" key={id}>
+            <div className="card-block">
+              <p className="card-text">{body}</p>
+            </div>
+            <div className="card-footer">
+              <CommentAuthor {...author} />
+              <span className="date-posted">{dateFormatter(createdAt)}</span>
+              <LikeButton
+                liked={liked}
+                likeCount={likeCount}
+                commentId={id}
+                slug={slug}
+                onUpdate={handleLike}
+              />
+              {isAuth && loggedUser.username === username && (
+                <button
+                  className="btn btn-sm btn-outline-secondary pull-xs-right"
+                  onClick={() => handleClick(id)}
+                >
+                  <i className="ion-trash-a"></i>
+                </button>
+              )}
+            </div>
           </div>
-          <div className="card-footer">
-            <CommentAuthor {...author} />
-            <span className="date-posted">{dateFormatter(createdAt)}</span>
-            {isAuth && loggedUser.username === username && (
-              <button
-                className="btn btn-sm btn-outline-secondary pull-xs-right"
-                onClick={() => handleClick(id)}
-              >
-                <i className="ion-trash-a"></i>
-              </button>
-            )}
-          </div>
-        </div>
-      );
-    })
+        );
+      },
+    )
   ) : (
     <div>There are no comments yet...</div>
   );
