@@ -1065,6 +1065,36 @@ ul.tag-list li {
   display: inline-block;
 }
 
+/* TAG HIGHLIGHTED - first 5 popular tags */
+.tag-highlighted {
+  background-color: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.tag-highlighted:hover {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: #fff;
+}
+
+/* ARTICLE VIEWS - reading count in article list */
+.article-views {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: 1rem;
+}
+.article-views i {
+  margin-right: 0.25rem;
+}
+
+/* READING STATS - word count in article detail */
+.reading-stats {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 300;
+  margin-top: 1rem;
+}
+
 /* ============================================================================
  * UTILITIES
  * ============================================================================ */

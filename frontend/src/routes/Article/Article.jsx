@@ -7,6 +7,7 @@ import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
 import getArticle from "../../services/getArticle";
+import { countWords, calcReadingTime } from "../../helpers/readingStats";
 
 function Article() {
   const { state } = useLocation();
@@ -41,6 +42,11 @@ function Article() {
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
             <ArticleTags tagList={tagList} />
+            {body && (
+              <p className="reading-stats">
+                本文共 {countWords(body)} 字，预计阅读 {calcReadingTime(countWords(body))} 分钟
+              </p>
+            )}
           </div>
         </div>
 
