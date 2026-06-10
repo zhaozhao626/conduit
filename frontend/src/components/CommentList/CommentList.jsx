@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
+import toggleCommentLike from "../../services/toggleCommentLike";
 import CommentAuthor from "./CommentAuthor";
 
 function CommentList({ triggerUpdate, updateComments }) {
@@ -26,8 +27,21 @@ function CommentList({ triggerUpdate, updateComments }) {
       .catch(console.error);
   };
 
+  const handleLike = (comment) => {
+    if (!isAuth) return;
+
+    toggleCommentLike({ slug, commentId: comment.id, liked: comment.likedByMe, headers })
+      .then((updatedComment) => {
+        setComments((prev) =>
+          prev.map((c) => (c.id === comment.id ? { ...c, ...updatedComment } : c)),
+        );
+      })
+      .catch(console.error);
+  };
+
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
+    comments.map((comment) => {
+      const { author, author: { username }, body, createdAt, id, likeCount, likedByMe } = comment;
       return (
         <div className="card" key={id}>
           <div className="card-block">
@@ -36,6 +50,15 @@ function CommentList({ triggerUpdate, updateComments }) {
           <div className="card-footer">
             <CommentAuthor {...author} />
             <span className="date-posted">{dateFormatter(createdAt)}</span>
+            <button
+              className="btn btn-sm pull-xs-right"
+              style={{ marginLeft: "0.5rem" }}
+              onClick={() => handleLike(comment)}
+              disabled={!isAuth}
+            >
+              <i className={likedByMe ? "ion-heart" : "ion-heart-outline"}></i>{" "}
+              {likeCount || 0}
+            </button>
             {isAuth && loggedUser.username === username && (
               <button
                 className="btn btn-sm btn-outline-secondary pull-xs-right"

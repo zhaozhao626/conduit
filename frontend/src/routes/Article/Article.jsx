@@ -6,12 +6,13 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import relativeTime from "../../helpers/relativeTime";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
-  const { title, body, tagList, createdAt, author } = article || {};
+  const { title, body, tagList, createdAt, updatedAt, coverImage, author } = article || {};
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -30,10 +31,16 @@ function Article() {
   return (
     <div className="article-page">
       <BannerContainer>
+        {coverImage && (
+          <img src={coverImage} alt="" className="article-cover-full" />
+        )}
         <h1>{title}</h1>
         <ArticleMeta author={author} createdAt={createdAt}>
           <ArticlesButtons article={article} setArticle={setArticle} />
         </ArticleMeta>
+        {updatedAt && updatedAt !== createdAt && (
+          <span className="last-edited">Last edited {relativeTime(updatedAt)}</span>
+        )}
       </BannerContainer>
 
       <div className="container page">
