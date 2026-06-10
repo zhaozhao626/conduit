@@ -1,3 +1,4 @@
+import { it, expect } from "vitest";
 import dateFormatter from "./dateFormatter";
 
 it("should format an ISO string", () => {
