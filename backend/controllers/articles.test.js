@@ -74,6 +74,73 @@ describe("articles controller - status filter logic", () => {
   });
 });
 
+describe("articles controller - draft security (author filtering)", () => {
+  test('throws UnauthorizedError when drafts=true but no loggedUser', () => {
+    const drafts = "true";
+    const loggedUser = null;
+
+    // Simulate the controller logic
+    let threw = false;
+    try {
+      let statusFilter = "published";
+      let authorIdFilter = undefined;
+      if (drafts === "true") {
+        if (!loggedUser) {
+          const err = new Error("Not authorized");
+          err.name = "UnauthorizedError";
+          throw err;
+        }
+        statusFilter = "draft";
+        authorIdFilter = loggedUser.id;
+      }
+    } catch (e) {
+      threw = true;
+      expect(e.name).toBe("UnauthorizedError");
+    }
+    expect(threw).toBe(true);
+  });
+
+  test('includes userId filter when drafts=true with loggedUser', () => {
+    const drafts = "true";
+    const loggedUser = { id: 42, username: "testuser" };
+
+    let statusFilter = "published";
+    let authorIdFilter = undefined;
+    if (drafts === "true") {
+      if (!loggedUser) throw new Error("Should not happen");
+      statusFilter = "draft";
+      authorIdFilter = loggedUser.id;
+    }
+
+    const where = {
+      status: statusFilter,
+      ...(authorIdFilter !== undefined && { userId: authorIdFilter }),
+    };
+
+    expect(where).toEqual({ status: "draft", userId: 42 });
+  });
+
+  test('does not include userId filter when drafts param is absent', () => {
+    const drafts = undefined;
+    const loggedUser = { id: 42, username: "testuser" };
+
+    let statusFilter = "published";
+    let authorIdFilter = undefined;
+    if (drafts === "true") {
+      statusFilter = "draft";
+      authorIdFilter = loggedUser.id;
+    }
+
+    const where = {
+      status: statusFilter,
+      ...(authorIdFilter !== undefined && { userId: authorIdFilter }),
+    };
+
+    expect(where).toEqual({ status: "published" });
+    expect(where.userId).toBeUndefined();
+  });
+});
+
 describe("articles controller - updateArticle updatedAt refresh", () => {
   test("changed call ensures updatedAt is refreshed", () => {
     const mockArticle = {

@@ -25,10 +25,13 @@ const allArticles = async (req, res, next) => {
 
     const { author, tag, favorited, drafts, limit = 3, offset = 0 } = req.query;
 
-    // Default: only published articles; if drafts=true and logged user is the author, show drafts
+    // Default: only published articles; if drafts=true, only show the logged user's own drafts
     let statusFilter = "published";
-    if (drafts === "true" && loggedUser) {
+    let authorIdFilter = undefined;
+    if (drafts === "true") {
+      if (!loggedUser) throw new UnauthorizedError();
       statusFilter = "draft";
+      authorIdFilter = loggedUser.id;
     }
 
     const searchOptions = {
@@ -46,7 +49,10 @@ const allArticles = async (req, res, next) => {
           ...(author && { where: { username: author } }),
         },
       ],
-      where: { status: statusFilter },
+      where: {
+        status: statusFilter,
+        ...(authorIdFilter !== undefined && { userId: authorIdFilter }),
+      },
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],

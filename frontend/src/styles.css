@@ -1544,3 +1544,15 @@ footer > .container {
   border-radius: 0.375rem;
   margin-bottom: 0.75rem;
 }
+
+/* ============================================================================
+ * ARTICLE STATS (word count, reading time, last edited)
+ * ============================================================================ */
+
+.article-stats {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}

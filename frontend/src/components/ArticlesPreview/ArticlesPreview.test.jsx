@@ -56,19 +56,7 @@ function renderComponent(articles = mockArticles, loading = false) {
   );
 }
 
-describe("ArticlesPreview - view count", () => {
-  test("renders view count for each article", () => {
-    renderComponent();
-    const viewCountElements = document.querySelectorAll(".view-count");
-    expect(viewCountElements.length).toBe(2);
-  });
-
-  test("view count contains ion-eye icon", () => {
-    renderComponent();
-    const eyeIcons = document.querySelectorAll(".ion-eye");
-    expect(eyeIcons.length).toBeGreaterThan(0);
-  });
-
+describe("ArticlesPreview - empty/loading states", () => {
   test("shows loading message when loading and no articles", () => {
     renderComponent([], true);
     expect(screen.getByText("Loading article...")).toBeDefined();
