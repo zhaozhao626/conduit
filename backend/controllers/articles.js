@@ -11,7 +11,7 @@ const {
   appendTagList,
   slugify,
 } = require("../helper/helpers");
-const { Article, Tag, User } = require("../models");
+const { Article, Tag, User, Comment } = require("../models");
 
 const includeOptions = [
   { model: Tag, as: "tagList", attributes: ["name"] },
@@ -23,7 +23,14 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const { author, tag, favorited, drafts, limit = 3, offset = 0 } = req.query;
+
+    // Default: only published articles; if drafts=true and logged user is the author, show drafts
+    let statusFilter = "published";
+    if (drafts === "true" && loggedUser) {
+      statusFilter = "draft";
+    }
+
     const searchOptions = {
       include: [
         {
@@ -39,6 +46,7 @@ const allArticles = async (req, res, next) => {
           ...(author && { where: { username: author } }),
         },
       ],
+      where: { status: statusFilter },
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
@@ -76,7 +84,8 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, coverImage, status } =
+      req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
@@ -90,6 +99,8 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      coverImage: coverImage || null,
+      status: status === "draft" ? "draft" : "published",
     });
 
     for (const tag of tagList) {
@@ -132,7 +143,10 @@ const articlesFeed = async (req, res, next) => {
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
-      where: { userId: authors.map((author) => author.id) },
+      where: {
+        userId: authors.map((author) => author.id),
+        status: "published",
+      },
     });
 
     for (const article of articles.rows) {
@@ -188,13 +202,18 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, coverImage, status } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (coverImage !== undefined) article.coverImage = coverImage || null;
+    if (status !== undefined)
+      article.status = status === "draft" ? "draft" : "published";
+    // Force updatedAt refresh by marking the field as changed
+    article.changed("updatedAt", true);
     await article.save();
 
     appendTagList(article.tagList, article);
