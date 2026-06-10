@@ -25,10 +25,13 @@ router.delete("/:slug", verifyToken, deleteArticle);
 
 const favoritesRoutes = require("./articles/favorites");
 const commentsRoutes = require("./articles/comments");
+const commentLikesRoutes = require("./articles/commentLikes");
 
 //> Favorites routes
 router.use("/", favoritesRoutes);
 //> Comments routes
 router.use("/", commentsRoutes);
+//> Comment Likes routes
+router.use("/", commentLikesRoutes);
 
 module.exports = router;

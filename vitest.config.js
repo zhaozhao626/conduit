@@ -12,5 +12,13 @@ export default defineConfig({
         target: 'http://127.0.0.1:3001'
       }
     }
-  }
+  },
+  test: {
+    globals: true,
+    environmentMatchGlobs: [
+      ['frontend/**', 'jsdom'],
+      ['backend/**', 'node'],
+    ],
+    setupFiles: ['./frontend/src/setupTests.js'],
+  },
 })
