@@ -1,10 +1,14 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useParams } from "react-router-dom";
 import AuthorInfo from "../../components/AuthorInfo";
 import ContainerRow from "../../components/ContainerRow";
 import NavItem from "../../components/NavItem";
+import { useAuth } from "../../context/AuthContext";
 
 function Profile() {
   const { state } = useLocation();
+  const { username } = useParams();
+  const { loggedUser } = useAuth();
+  const isOwnProfile = loggedUser && loggedUser.username === username;
 
   return (
     <div className="profile-page">
@@ -19,7 +23,15 @@ function Profile() {
           <div className="articles-toggle">
             <ul className="nav nav-pills outline-active">
               <NavItem text="My Articles" url="" state={state} />
-              <NavItem text="Favorited Articles" url="favorites" state={state} />
+              <NavItem
+                text="Favorited Articles"
+                url="favorites"
+                state={state}
+              />
+              <NavItem text="About Me" url="about" state={state} />
+              {isOwnProfile && (
+                <NavItem text="Drafts" url="drafts" state={state} />
+              )}
             </ul>
           </div>
           <Outlet />

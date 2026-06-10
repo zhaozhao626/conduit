@@ -5,6 +5,8 @@ const {
   allComments,
   createComment,
   deleteComment,
+  likeComment,
+  unlikeComment,
 } = require("../../controllers/comments");
 
 //? All Comments for Article
@@ -13,5 +15,9 @@ router.get("/:slug/comments", verifyToken, allComments);
 router.post("/:slug/comments", verifyToken, createComment);
 //* Delete Comment for Article
 router.delete("/:slug/comments/:commentId", verifyToken, deleteComment);
+//* Like Comment (idempotent)
+router.post("/:slug/comments/:commentId/like", verifyToken, likeComment);
+//* Unlike Comment
+router.delete("/:slug/comments/:commentId/like", verifyToken, unlikeComment);
 
 module.exports = router;
