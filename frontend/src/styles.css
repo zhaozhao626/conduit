@@ -1237,6 +1237,21 @@ footer .attribution {
   padding-bottom: 0;
 }
 
+/* Article Cover Image */
+.article-cover-image {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+  background-color: var(--bg-light, #f4f4f4);
+}
+
+.article-cover-image--detail {
+  max-height: 400px;
+  margin-bottom: 1rem;
+}
+
 .btn .counter {
   font-size: 0.8rem;
 }
