@@ -39,4 +39,14 @@ const appendFollowers = async (loggedUser, toAppend) => {
   }
 };
 
-module.exports = { slugify, appendTagList, appendFavorites, appendFollowers };
+const appendCommentLikes = async (loggedUser, comments) => {
+  for (const comment of comments) {
+    const usersWhoLiked = await comment.getLikedBy();
+    comment.dataValues.likeCount = usersWhoLiked.length;
+    comment.dataValues.likedByMe = loggedUser
+      ? usersWhoLiked.some((u) => u.id === loggedUser.id)
+      : false;
+  }
+};
+
+module.exports = { slugify, appendTagList, appendFavorites, appendFollowers, appendCommentLikes };

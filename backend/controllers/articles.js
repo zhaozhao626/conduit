@@ -23,8 +23,9 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const { author, tag, favorited, status, limit = 3, offset = 0 } = req.query;
     const searchOptions = {
+      where: {},
       include: [
         {
           model: Tag,
@@ -43,6 +44,13 @@ const allArticles = async (req, res, next) => {
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
     };
+
+    // Explicit status query takes priority; otherwise default to published for global feed
+    if (status) {
+      searchOptions.where.status = status;
+    } else if (!author) {
+      searchOptions.where.status = "published";
+    }
 
     let articles = { rows: [], count: 0 };
     if (favorited) {
@@ -76,7 +84,7 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, coverImage, status } = req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
@@ -90,6 +98,8 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      coverImage: coverImage || null,
+      status: status || "published",
     });
 
     for (const tag of tagList) {
@@ -188,13 +198,15 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, coverImage, status } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (coverImage !== undefined) article.coverImage = coverImage;
+    if (status !== undefined) article.status = status;
     await article.save();
 
     appendTagList(article.tagList, article);
