@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import readingViews from "../../helpers/readingViews";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
@@ -35,6 +36,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="reading-views">
+              <i className="ion-eye"></i> {readingViews(article.slug)}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
