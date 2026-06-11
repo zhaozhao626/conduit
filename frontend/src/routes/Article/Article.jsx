@@ -6,6 +6,7 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import calculateReadingStats from "../../helpers/readingStats";
 import getArticle from "../../services/getArticle";
 
 function Article() {
@@ -41,6 +42,12 @@ function Article() {
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
             <ArticleTags tagList={tagList} />
+            {body && calculateReadingStats(body).wordCount > 0 && (
+              <p className="article-reading-stats">
+                本文共 {calculateReadingStats(body).wordCount} 字，预计阅读{" "}
+                {calculateReadingStats(body).readingTime} 分钟
+              </p>
+            )}
           </div>
         </div>
 
