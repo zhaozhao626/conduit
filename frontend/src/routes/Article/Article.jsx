@@ -6,12 +6,16 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import relativeTimeFormatter from "../../helpers/relativeTimeFormatter";
+import wordCount from "../../helpers/wordCount";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
-  const { title, body, tagList, createdAt, author } = article || {};
+  const { title, body, coverImage, tagList, createdAt, updatedAt, author } = article || {};
+  const { charCount, readMinutes } = body ? wordCount(body) : { charCount: 0, readMinutes: 0 };
+  const showLastEdited = updatedAt && createdAt && updatedAt !== createdAt;
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -36,11 +40,30 @@ function Article() {
         </ArticleMeta>
       </BannerContainer>
 
+      {coverImage && (
+        <div className="row">
+          <div className="col-md-12">
+            <img src={coverImage} alt={title} className="article-cover-image" />
+          </div>
+        </div>
+      )}
+
       <div className="container page">
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
             <ArticleTags tagList={tagList} />
+            {charCount > 0 && (
+              <p className="article-stats">
+                本文共 {charCount} 字，预计阅读 {readMinutes} 分钟
+              </p>
+            )}
+            {showLastEdited && (
+              <p className="article-stats">
+                <i className="ion-edit"></i> 最后编辑于{" "}
+                {relativeTimeFormatter(updatedAt)}
+              </p>
+            )}
           </div>
         </div>
 
