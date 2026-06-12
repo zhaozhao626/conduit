@@ -1057,6 +1057,37 @@ fieldset[disabled] a.btn {
   background: none;
 }
 
+.tag-default.tag-top {
+  border-color: var(--brand);
+  font-weight: 500;
+}
+
+.article-preview-views {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: 1rem;
+}
+
+.article-preview-views i {
+  margin-right: 0.25rem;
+}
+
+.article-word-count {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.profile-about {
+  padding: 1.5rem 0;
+}
+
+.profile-about .card {
+  margin-top: 0;
+}
+
 ul.tag-list {
   display: inline-block;
 }

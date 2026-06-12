@@ -6,6 +6,7 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import wordCount from "../../helpers/wordCount";
 import getArticle from "../../services/getArticle";
 
 function Article() {
@@ -15,6 +16,8 @@ function Article() {
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
+
+  const { charCount, readMinutes } = wordCount(body);
 
   useEffect(() => {
     if (state) return;
@@ -40,6 +43,11 @@ function Article() {
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
+            {charCount > 0 && (
+              <p className="article-word-count">
+                本文共 {charCount} 字，预计阅读 {readMinutes} 分钟
+              </p>
+            )}
             <ArticleTags tagList={tagList} />
           </div>
         </div>

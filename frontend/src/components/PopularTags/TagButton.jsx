@@ -7,8 +7,12 @@ function TagButton({ tagsList }) {
     changeTab(e, "tag");
   };
 
-  return tagsList.slice(0, 50).map((name) => (
-    <button className="tag-pill tag-default" key={name} onClick={handleClick}>
+  return tagsList.slice(0, 50).map((name, index) => (
+    <button
+      className={`tag-pill tag-default${index < 5 ? " tag-top" : ""}`}
+      key={name}
+      onClick={handleClick}
+    >
       {name}
     </button>
   ));

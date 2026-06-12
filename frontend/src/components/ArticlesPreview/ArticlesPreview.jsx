@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import viewCount from "../../helpers/viewCount";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
@@ -16,6 +17,8 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
 
   return articles?.length > 0 ? (
     articles.map((article) => {
+      const views = viewCount(article.slug);
+
       return (
         <div className="article-preview" key={article.slug}>
           <ArticleMeta author={article.author} createdAt={article.createdAt}>
@@ -35,6 +38,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
             <h1>{article.title}</h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="article-preview-views">
+              <i className="ion-eye"></i> {views}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
