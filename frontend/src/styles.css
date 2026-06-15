@@ -1224,6 +1224,15 @@ footer .attribution {
   vertical-align: middle;
 }
 
+.article-preview .preview-link .reading-count {
+  color: var(--text-muted);
+  margin-right: 1rem;
+}
+
+.article-preview .preview-link .reading-count i {
+  margin-right: 0.25rem;
+}
+
 .article-preview .preview-link ul {
   float: right;
   max-width: 50%;
