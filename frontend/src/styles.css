@@ -1524,3 +1524,33 @@ footer > .container {
   margin-right: 5px;
   cursor: pointer;
 }
+
+/* ============================================================================
+ * ARTICLE COVER IMAGE
+ * ============================================================================ */
+
+/* Article cover image in preview cards */
+.article-cover-preview {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+/* Article cover image in detail page */
+.article-cover-full {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+/* Last edited time */
+.article-last-edited {
+  font-style: italic;
+  opacity: 0.7;
+  font-size: 0.85em;
+  display: block;
+}

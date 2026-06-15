@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
+import toggleCommentLike from "../../services/toggleCommentLike";
 import CommentAuthor from "./CommentAuthor";
 
 function CommentList({ triggerUpdate, updateComments }) {
@@ -26,8 +27,31 @@ function CommentList({ triggerUpdate, updateComments }) {
       .catch(console.error);
   };
 
+  const handleLike = (commentId, liked) => {
+    if (!isAuth) {
+      alert("You need to login first");
+      return;
+    }
+
+    toggleCommentLike({ slug, commentId, liked, headers })
+      .then((updatedComment) => {
+        setComments((prev) =>
+          prev.map((c) =>
+            c.id === commentId
+              ? {
+                  ...c,
+                  likeCount: updatedComment.likeCount,
+                  likedByMe: updatedComment.likedByMe,
+                }
+              : c,
+          ),
+        );
+      })
+      .catch(console.error);
+  };
+
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
+    comments.map(({ author, author: { username }, body, createdAt, id, likeCount, likedByMe }) => {
       return (
         <div className="card" key={id}>
           <div className="card-block">
@@ -36,6 +60,14 @@ function CommentList({ triggerUpdate, updateComments }) {
           <div className="card-footer">
             <CommentAuthor {...author} />
             <span className="date-posted">{dateFormatter(createdAt)}</span>
+            <button
+              className="btn btn-sm pull-xs-left"
+              onClick={() => handleLike(id, likedByMe)}
+            >
+              <i className={likedByMe ? "ion-heart" : "ion-heart-outline"} />
+              {" "}
+              {likeCount || 0}
+            </button>
             {isAuth && loggedUser.username === username && (
               <button
                 className="btn btn-sm btn-outline-secondary pull-xs-right"

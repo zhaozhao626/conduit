@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import dateFormatter from "../../helpers/dateFormatter";
+import relativeTime from "../../helpers/relativeTime";
 import Avatar from "../Avatar";
 
-function ArticleMeta({ author, children, createdAt }) {
+function ArticleMeta({ author, children, createdAt, updatedAt }) {
   const { bio, followersCount, following, image, username } = author || {};
 
   return (
@@ -22,6 +23,11 @@ function ArticleMeta({ author, children, createdAt }) {
           {username}
         </Link>
         <span className="date">{dateFormatter(createdAt)}</span>
+        {updatedAt && updatedAt !== createdAt && (
+          <span className="date article-last-edited">
+            Last edited {relativeTime(updatedAt)}
+          </span>
+        )}
       </div>
       {children}
     </div>
