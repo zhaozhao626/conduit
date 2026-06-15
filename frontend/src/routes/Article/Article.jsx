@@ -6,12 +6,13 @@ import ArticlesButtons from "../../components/ArticlesButtons";
 import ArticleTags from "../../components/ArticleTags";
 import BannerContainer from "../../components/BannerContainer";
 import { useAuth } from "../../context/AuthContext";
+import relativeTimeFormatter from "../../helpers/relativeTimeFormatter";
 import getArticle from "../../services/getArticle";
 
 function Article() {
   const { state } = useLocation();
   const [article, setArticle] = useState(state || {});
-  const { title, body, tagList, createdAt, author } = article || {};
+  const { title, body, tagList, createdAt, updatedAt, author, coverImage } = article || {};
   const { headers, isAuth } = useAuth();
   const navigate = useNavigate();
   const { slug } = useParams();
@@ -36,11 +37,26 @@ function Article() {
         </ArticleMeta>
       </BannerContainer>
 
+      {coverImage && (
+        <div className="container page">
+          <div className="row">
+            <div className="col-md-12">
+              <img src={coverImage} alt={title} className="article-cover-image" />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="container page">
         <div className="row article-content">
           <div className="col-md-12">
             {body && <Markdown options={{ forceBlock: true }}>{body}</Markdown>}
             <ArticleTags tagList={tagList} />
+            {updatedAt && updatedAt !== createdAt && (
+              <p className="article-stats">
+                <i className="ion-edit"></i> 最后编辑于 {relativeTimeFormatter(updatedAt)}
+              </p>
+            )}
           </div>
         </div>
 

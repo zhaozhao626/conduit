@@ -4,6 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
+import likeComment from "../../services/likeComment";
+import unlikeComment from "../../services/unlikeComment";
 import CommentAuthor from "./CommentAuthor";
 
 function CommentList({ triggerUpdate, updateComments }) {
@@ -26,8 +28,25 @@ function CommentList({ triggerUpdate, updateComments }) {
       .catch(console.error);
   };
 
+  const handleLike = async (commentId, liked) => {
+    if (!isAuth) {
+      alert("You need to login first");
+      return;
+    }
+    try {
+      const updatedComment = liked
+        ? await unlikeComment({ slug, commentId, headers })
+        : await likeComment({ slug, commentId, headers });
+      setComments((prev) =>
+        prev.map((c) => (c.id === commentId ? { ...c, ...updatedComment } : c)),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
+    comments.map(({ author, author: { username }, body, createdAt, id, likeCount, liked }) => {
       return (
         <div className="card" key={id}>
           <div className="card-block">
@@ -36,6 +55,12 @@ function CommentList({ triggerUpdate, updateComments }) {
           <div className="card-footer">
             <CommentAuthor {...author} />
             <span className="date-posted">{dateFormatter(createdAt)}</span>
+            <button
+              className={`btn btn-sm pull-xs-right ${liked ? "btn-primary" : "btn-outline-primary"}`}
+              onClick={() => handleLike(id, liked)}
+            >
+              <i className="ion-heart"></i> <span className="counter">{likeCount || 0}</span>
+            </button>
             {isAuth && loggedUser.username === username && (
               <button
                 className="btn btn-sm btn-outline-secondary pull-xs-right"
