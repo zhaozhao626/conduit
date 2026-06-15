@@ -5,11 +5,11 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = { title: "", description: "", body: "", tagList: "", coverImage: "", status: "published" };
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, tagList, coverImage, status }, setForm] = useState(
     state || emptyForm,
   );
   const [errorMessage, setErrorMessage] = useState("");
@@ -25,10 +25,10 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
+      .then(({ author: { username }, body, description, tagList, title, coverImage: ci }) => {
         if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
+        setForm({ body, description, tagList, title, coverImage: ci || "", status: "published" });
       })
       .catch(console.error);
 
@@ -48,10 +48,10 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
-  const formSubmit = (e) => {
+  const formSubmit = (e, submitStatus) => {
     e.preventDefault();
 
-    setArticle({ headers, slug, body, description, tagList, title })
+    setArticle({ headers, slug, body, description, tagList, title, coverImage, status: submitStatus || status })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
@@ -77,6 +77,13 @@ function ArticleEditorForm() {
           handler={inputHandler}
         ></FormFieldset>
 
+        <FormFieldset
+          placeholder="Cover Image URL"
+          name="coverImage"
+          value={coverImage}
+          handler={inputHandler}
+        />
+
         <fieldset className="form-group">
           <textarea
             className="form-control"
@@ -98,6 +105,17 @@ function ArticleEditorForm() {
         >
           <div className="tag-list"></div>
         </FormFieldset>
+
+        {!slug && (
+          <button
+            className="btn btn-lg pull-xs-right btn-outline-primary"
+            style={{ marginRight: "10px" }}
+            type="button"
+            onClick={(e) => formSubmit(e, "draft")}
+          >
+            Save as Draft
+          </button>
+        )}
 
         <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
           {slug ? "Update Article" : "Publish Article"}
