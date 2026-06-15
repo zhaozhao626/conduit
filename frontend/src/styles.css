@@ -13,7 +13,7 @@
  * Pagination: pagination, page-item, page-link
  * Tags: tag-list, tag-default, tag-pill, tag-outline
  * Pages: home-page, auth-page, settings-page, editor-page, profile-page, article-page
- * Article: article-preview, article-meta, article-content, article-actions, articles-toggle
+ * Article: article-preview, article-meta, article-content, article-actions, article-reading-stats, articles-toggle
  * Comments: comment-author, comment-author-img, mod-options, date-posted
  * User: user-info, user-img, user-pic
  * Misc: banner, logo-font, sidebar, feed-toggle, error-messages, counter,
@@ -1473,6 +1473,14 @@ footer > .container {
 
 .article-page .card .mod-options i:hover {
   opacity: 1;
+}
+
+.article-page .article-reading-stats {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 /* ============================================================================
