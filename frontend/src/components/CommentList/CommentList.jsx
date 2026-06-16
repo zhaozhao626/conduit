@@ -5,6 +5,7 @@ import dateFormatter from "../../helpers/dateFormatter";
 import deleteComment from "../../services/deleteComment";
 import getComments from "../../services/getComments";
 import CommentAuthor from "./CommentAuthor";
+import LikeButton from "../LikeButton";
 
 function CommentList({ triggerUpdate, updateComments }) {
   const [comments, setComments] = useState([]);
@@ -12,8 +13,14 @@ function CommentList({ triggerUpdate, updateComments }) {
   const { slug } = useParams();
 
   useEffect(() => {
-    getComments({ slug }).then(setComments).catch(console.error);
-  }, [slug, triggerUpdate]);
+    getComments({ slug, headers }).then(setComments).catch(console.error);
+  }, [slug, triggerUpdate, headers]);
+
+  const handleLike = (updatedComment) => {
+    setComments((prev) =>
+      prev.map((c) => (c.id === updatedComment.id ? { ...c, ...updatedComment } : c))
+    );
+  };
 
   const handleClick = (commentId) => {
     if (!isAuth) alert("You need to login first");
@@ -27,7 +34,7 @@ function CommentList({ triggerUpdate, updateComments }) {
   };
 
   return comments?.length > 0 ? (
-    comments.map(({ author, author: { username }, body, createdAt, id }) => {
+    comments.map(({ author, author: { username }, body, createdAt, id, likeCount, liked }) => {
       return (
         <div className="card" key={id}>
           <div className="card-block">
@@ -35,6 +42,13 @@ function CommentList({ triggerUpdate, updateComments }) {
           </div>
           <div className="card-footer">
             <CommentAuthor {...author} />
+            <LikeButton
+              liked={liked}
+              likeCount={likeCount || 0}
+              handler={handleLike}
+              slug={slug}
+              commentId={id}
+            />
             <span className="date-posted">{dateFormatter(createdAt)}</span>
             {isAuth && loggedUser.username === username && (
               <button

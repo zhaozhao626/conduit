@@ -4,7 +4,7 @@ const {
   FieldRequiredError,
   ForbiddenError,
 } = require("../helper/customErrors");
-const { appendFollowers } = require("../helper/helpers");
+const { appendFollowers, appendCommentLikes } = require("../helper/helpers");
 const { Article, Comment, User } = require("../models");
 
 //? All Comments for Article
@@ -24,6 +24,7 @@ const allComments = async (req, res, next) => {
 
     for (const comment of comments) {
       await appendFollowers(loggedUser, comment);
+      await appendCommentLikes(loggedUser, comment);
     }
 
     res.json({ comments });
@@ -84,4 +85,40 @@ const deleteComment = async (req, res, next) => {
   }
 };
 
-module.exports = { allComments, createComment, deleteComment };
+const commentLikeToggler = async (req, res, next) => {
+  const { slug, commentId } = req.params;
+  const { loggedUser } = req;
+  if (!loggedUser) return next(new UnauthorizedError());
+
+  try {
+    const article = await Article.findOne({ where: { slug } });
+    if (!article) return next(new NotFoundError());
+
+    const comment = await Comment.findByPk(commentId);
+    if (!comment) return next(new NotFoundError());
+
+    if (req.method === "POST") {
+      await comment.addUser(loggedUser);
+    } else if (req.method === "DELETE") {
+      await comment.removeUser(loggedUser);
+    }
+
+    await appendCommentLikes(loggedUser, comment);
+
+    return res.json({
+      comment: {
+        id: comment.id,
+        body: comment.body,
+        createdAt: comment.createdAt,
+        updatedAt: comment.updatedAt,
+        liked: comment.dataValues.liked,
+        likeCount: comment.dataValues.likeCount,
+        author: comment.author || undefined,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { allComments, createComment, deleteComment, commentLikeToggler };
