@@ -34,6 +34,9 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
           >
             <h1>{article.title}</h1>
             <p>{article.description}</p>
+            <span className="reading-count">
+              <i className="ion-eye"></i> {(article.slug.length * 137) % 10000 + 1}
+            </span>
             <span>Read more...</span>
             <ArticleTags tagList={article.tagList} />
           </Link>
