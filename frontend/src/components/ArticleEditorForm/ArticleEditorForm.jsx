@@ -5,11 +5,11 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = { title: "", description: "", body: "", tagList: "", status: "published" };
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
+  const [{ title, description, body, tagList, status }, setForm] = useState(
     state || emptyForm,
   );
   const [errorMessage, setErrorMessage] = useState("");
@@ -25,10 +25,10 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
+      .then(({ author: { username }, body, description, tagList, title, status }) => {
         if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
+        setForm({ body, description, tagList, title, status: status || "published" });
       })
       .catch(console.error);
 
@@ -48,13 +48,23 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
-  const formSubmit = (e) => {
-    e.preventDefault();
-
-    setArticle({ headers, slug, body, description, tagList, title })
+  const submitArticle = (articleStatus) => {
+    setArticle({ headers, slug, body, description, tagList, status: articleStatus, title })
       .then((slug) => navigate(`/article/${slug}`))
       .catch(setErrorMessage);
   };
+
+  const formSubmit = (e) => {
+    e.preventDefault();
+    submitArticle(status || "published");
+  };
+
+  const handleSaveDraft = (e) => {
+    e.preventDefault();
+    submitArticle("draft");
+  };
+
+  const isDraft = status === "draft";
 
   return (
     <form onSubmit={formSubmit}>
@@ -99,8 +109,17 @@ function ArticleEditorForm() {
           <div className="tag-list"></div>
         </FormFieldset>
 
+        <button
+          className="btn btn-lg pull-xs-right btn-outline-secondary"
+          style={{ marginRight: "10px" }}
+          type="button"
+          onClick={handleSaveDraft}
+        >
+          {slug && isDraft ? "Update Draft" : "Save as Draft"}
+        </button>
+
         <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
-          {slug ? "Update Article" : "Publish Article"}
+          {slug && isDraft ? "Publish Article" : slug ? "Update Article" : "Publish Article"}
         </button>
       </fieldset>
     </form>

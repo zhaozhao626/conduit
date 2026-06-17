@@ -23,7 +23,7 @@ const allArticles = async (req, res, next) => {
   try {
     const { loggedUser } = req;
 
-    const { author, tag, favorited, limit = 3, offset = 0 } = req.query;
+    const { author, tag, favorited, status, limit = 3, offset = 0 } = req.query;
     const searchOptions = {
       include: [
         {
@@ -43,6 +43,17 @@ const allArticles = async (req, res, next) => {
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
     };
+
+    // Status filter: only author can view their own drafts
+    if (status === "draft") {
+      if (!loggedUser) throw new UnauthorizedError();
+      if (!author || author !== loggedUser.username) {
+        throw new ForbiddenError("drafts");
+      }
+      searchOptions.where = { status: "draft" };
+    } else {
+      searchOptions.where = { status: "published" };
+    }
 
     let articles = { rows: [], count: 0 };
     if (favorited) {
@@ -76,10 +87,12 @@ const createArticle = async (req, res, next) => {
     const { loggedUser } = req;
     if (!loggedUser) throw new UnauthorizedError();
 
-    const { title, description, body, tagList } = req.body.article;
+    const { title, description, body, tagList, status } = req.body.article;
     if (!title) throw new FieldRequiredError("A title");
     if (!description) throw new FieldRequiredError("A description");
     if (!body) throw new FieldRequiredError("An article body");
+
+    const articleStatus = status === "draft" ? "draft" : "published";
 
     const slug = slugify(title);
     const slugInDB = await Article.findOne({ where: { slug: slug } });
@@ -90,6 +103,7 @@ const createArticle = async (req, res, next) => {
       title: title,
       description: description,
       body: body,
+      status: articleStatus,
     });
 
     for (const tag of tagList) {
@@ -132,7 +146,10 @@ const articlesFeed = async (req, res, next) => {
       limit: parseInt(limit),
       offset: offset * limit,
       order: [["createdAt", "DESC"]],
-      where: { userId: authors.map((author) => author.id) },
+      where: {
+        userId: authors.map((author) => author.id),
+        status: "published",
+      },
     });
 
     for (const article of articles.rows) {
@@ -161,6 +178,13 @@ const singleArticle = async (req, res, next) => {
     });
     if (!article) throw new NotFoundError("Article");
 
+    // Draft articles can only be viewed by their author
+    if (article.status === "draft") {
+      if (!loggedUser || loggedUser.username !== article.author.username) {
+        throw new NotFoundError("Article");
+      }
+    }
+
     appendTagList(article.tagList, article);
     await appendFollowers(loggedUser, article);
     await appendFavorites(loggedUser, article);
@@ -188,13 +212,14 @@ const updateArticle = async (req, res, next) => {
       throw new ForbiddenError("article");
     }
 
-    const { title, description, body } = req.body.article;
+    const { title, description, body, status } = req.body.article;
     if (title) {
       article.slug = slugify(title);
       article.title = title;
     }
     if (description) article.description = description;
     if (body) article.body = body;
+    if (status === "draft" || status === "published") article.status = status;
     await article.save();
 
     appendTagList(article.tagList, article);
