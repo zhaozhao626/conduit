@@ -5,13 +5,12 @@ import getArticle from "../../services/getArticle";
 import setArticle from "../../services/setArticle";
 import FormFieldset from "../FormFieldset";
 
-const emptyForm = { title: "", description: "", body: "", tagList: "" };
+const emptyForm = { title: "", description: "", body: "", coverImage: "", tagList: "", status: "published" };
 
 function ArticleEditorForm() {
   const { state } = useLocation();
-  const [{ title, description, body, tagList }, setForm] = useState(
-    state || emptyForm,
-  );
+  const [{ title, description, body, coverImage, tagList, status }, setForm] =
+    useState(state || emptyForm);
   const [errorMessage, setErrorMessage] = useState("");
   const { isAuth, headers, loggedUser } = useAuth();
 
@@ -25,10 +24,10 @@ function ArticleEditorForm() {
     if (state || !slug) return;
 
     getArticle({ headers, slug })
-      .then(({ author: { username }, body, description, tagList, title }) => {
+      .then(({ author: { username }, body, coverImage, description, status, tagList, title }) => {
         if (username !== loggedUser.username) redirect();
 
-        setForm({ body, description, tagList, title });
+        setForm({ body, description, coverImage, status, tagList, title });
       })
       .catch(console.error);
 
@@ -48,22 +47,42 @@ function ArticleEditorForm() {
     setForm((form) => ({ ...form, tagList: value.split(/,| /) }));
   };
 
+  const submitArticle = (targetStatus) => {
+    setArticle({
+      headers,
+      slug,
+      body,
+      coverImage,
+      description,
+      status: targetStatus,
+      tagList,
+      title,
+    })
+      .then((slug) => navigate(targetStatus === "draft" ? "/" : `/article/${slug}`))
+      .catch(setErrorMessage);
+  };
+
   const formSubmit = (e) => {
     e.preventDefault();
+    submitArticle("published");
+  };
 
-    setArticle({ headers, slug, body, description, tagList, title })
-      .then((slug) => navigate(`/article/${slug}`))
-      .catch(setErrorMessage);
+  const handleSaveDraft = () => {
+    submitArticle("draft");
   };
 
   return (
     <form onSubmit={formSubmit}>
       <fieldset>
         {errorMessage && <span className="error-messages">{errorMessage}</span>}
+        {status === "draft" && (
+          <div className="draft-badge">
+            <i className="ion-edit"></i> 草稿
+          </div>
+        )}
         <FormFieldset
           placeholder="Article Title"
           name="title"
-          required
           value={title}
           handler={inputHandler}
         ></FormFieldset>
@@ -91,6 +110,15 @@ function ArticleEditorForm() {
 
         <FormFieldset
           normal
+          placeholder="Cover image URL"
+          name="coverImage"
+          type="url"
+          value={coverImage}
+          handler={inputHandler}
+        />
+
+        <FormFieldset
+          normal
           placeholder="Enter tags"
           name="tags"
           value={tagList}
@@ -99,8 +127,15 @@ function ArticleEditorForm() {
           <div className="tag-list"></div>
         </FormFieldset>
 
+        <button
+          className="btn btn-lg pull-xs-right btn-outline-secondary"
+          type="button"
+          onClick={handleSaveDraft}
+        >
+          Save Draft
+        </button>
         <button className="btn btn-lg pull-xs-right btn-primary" type="submit">
-          {slug ? "Update Article" : "Publish Article"}
+          {slug && status === "draft" ? "Publish" : slug ? "Update Article" : "Publish Article"}
         </button>
       </fieldset>
     </form>
