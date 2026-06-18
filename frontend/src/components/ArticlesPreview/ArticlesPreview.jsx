@@ -2,6 +2,15 @@ import { Link } from "react-router-dom";
 import ArticleMeta from "../ArticleMeta";
 import ArticleTags from "../ArticleTags";
 import FavButton from "../FavButton";
+import ReadingCount from "../ReadingCount";
+
+function getFakeViewCount(slug = "") {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash = (hash * 31 + slug.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash % 9800) + 200;
+}
 
 function ArticlesPreview({ articles, loading, updateArticles }) {
   const handleFav = (article) => {
@@ -26,15 +35,31 @@ function ArticlesPreview({ articles, loading, updateArticles }) {
               right
               slug={article.slug}
             />
+            <ReadingCount slug={article.slug} />
           </ArticleMeta>
           <Link
             to={`/article/${article.slug}`}
             state={article}
             className="preview-link"
           >
-            <h1>{article.title}</h1>
+            {article.coverImage && (
+              <img
+                className="preview-cover-image"
+                src={article.coverImage}
+                alt={article.title}
+              />
+            )}
+            <h1>
+              {article.title || "Untitled draft"}
+              {article.status === "draft" && (
+                <span className="draft-label">Draft</span>
+              )}
+            </h1>
             <p>{article.description}</p>
             <span>Read more...</span>
+            <span className="reading-count">
+              <i className="ion-eye"></i> {getFakeViewCount(article.slug)}
+            </span>
             <ArticleTags tagList={article.tagList} />
           </Link>
         </div>
