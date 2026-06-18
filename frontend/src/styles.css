@@ -1046,6 +1046,21 @@ fieldset[disabled] a.btn {
   background-color: #eee;
 }
 
+.tag-default.tag-top {
+  border-color: var(--brand);
+  font-weight: 500;
+}
+
+.article-preview-views {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: 0.5rem;
+}
+
+.article-preview-views i {
+  margin-right: 0.25rem;
+}
+
 .tag-default[href]:focus,
 .tag-default[href]:hover {
   background-color: #eee;
